@@ -1,0 +1,3210 @@
+﻿<!DOCTYPE html>
+<html lang="vi"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwMjY5NzA4OTg0MjIxNzM4MTgxNCIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzFiOWZmYTUxZDUzNWE5NGFfQsOgaSA0IG5ow7NtIDMuaHRtbC0yODMifSwiZXhwIjoxNzk2NTMzODY4LCJpYXQiOjE3OTY1MzAyNjgsImFsZyI6IlJTMjU2In0.DKgAB3PsKpVMCk_4lTK1JykFXYMYW_qEJAsKdaRhtpW_nEBnmGcbkTeu9YFn3D0QXBV9VUMi2_Bubn4UaQR4BmjX-ROtX3Y-97zDFIqvdQg434ehUOe4ObeYB4JBDlkswbdK5AvnSlnu9PoydD5Z2l1gTD5lTO1QgQp1bySIh20IsJQY7KP-Wvm4Ts_Vav3NZ8ljmEC2plci-F9T9xzclNxkOyuJpkAU25dBaj-E-IsKTJnB79pVKpI6yvG6HYaYH3ZlMZsqE-ErCtE9jE-SkiKhBAQ9H3fN2rzD78JE-Md5vuPatN4kkhWDFAf0vrLBF4DouLqS_ccLmKAI8a0dtQ","c_1b9ffa51d535a94a_Bài 4 nhóm 3.html-283")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Bài 4 nhóm 3</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  html, body {
+    width: 100%;
+    height: 100%;
+    min-height: 100vh;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: #020617;
+    color: #0F172A;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  body.editing-active { user-select: text; }
+
+  /* Pure HTML/CSS Math Formatting */
+  .math {
+    font-family: 'Cambria Math', 'Times New Roman', Georgia, serif;
+    font-style: normal;
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    gap: 2px;
+  }
+  .math i { font-style: italic; }
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    margin: 0 3px;
+    line-height: 1.05;
+    font-size: 0.88em;
+  }
+  .frac .num { border-bottom: 1.5px solid currentColor; padding: 0 4px 1px 4px; }
+  .frac .den { padding: 1px 4px 0 4px; }
+  .vec { position: relative; display: inline-block; padding-top: 2px; }
+  .vec::before {
+    content: "→";
+    position: absolute;
+    top: -0.68em;
+    left: 50%;
+    transform: translateX(-50%) scaleX(1.15);
+    font-size: 0.72em;
+    font-style: normal;
+    line-height: 1;
+  }
+
+  /* App Shell Layout */
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 100vh;
+    justify-content: space-between;
+  }
+
+  .progress-track { width: 100%; height: 4px; background: #0F172A; flex-shrink: 0; z-index: 30; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #1D4ED8 0%, #F97316 55%, #FACC15 100%); transition: width 0.3s ease; }
+
+  .edit-banner {
+    background: linear-gradient(90deg, #EA580C, #D97706);
+    color: #FFFFFF;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-shrink: 0;
+    z-index: 30;
+  }
+  .edit-banner.hidden, .hidden { display: none !important; }
+  .btn-banner-save { padding: 3px 10px; border-radius: 8px; background: #020617; color: #FACC15; border: none; font-weight: 800; font-size: 12px; cursor: pointer; }
+
+  .toast-box {
+    position: fixed;
+    top: 40px;
+    right: 16px;
+    z-index: 60;
+    background: #0F172A;
+    border: 1.5px solid #34D399;
+    color: #FFFFFF;
+    padding: 9px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.45);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Stage Area */
+  .stage-wrapper {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+  .stage-card {
+    width: 100%;
+    max-width: 1260px;
+    height: 100%;
+    max-height: 750px;
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  }
+  .stage-card.theme-light {
+    background-color: #F8FAFC;
+    background-image:
+      radial-gradient(at 0% 0%, rgba(29, 78, 216, 0.08) 0px, transparent 52%),
+      radial-gradient(at 100% 0%, rgba(249, 115, 22, 0.06) 0px, transparent 48%),
+      radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.06) 0px, transparent 50%);
+    color: #0F172A;
+    border: 1px solid #CBD5E1;
+  }
+  .stage-card.theme-dark {
+    background-color: #0F172A;
+    background-image:
+      radial-gradient(at 15% 15%, rgba(29, 78, 216, 0.25) 0px, transparent 55%),
+      radial-gradient(at 85% 85%, rgba(249, 115, 22, 0.18) 0px, transparent 55%);
+    color: #F8FAFC;
+    border: 1px solid #334155;
+  }
+
+  .stage-header {
+    padding: 9px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .theme-light .stage-header { border-bottom: 1px solid #E2E8F0; background: rgba(255, 255, 255, 0.72); }
+  .theme-dark .stage-header { border-bottom: 1px solid #1E293B; background: rgba(15, 23, 42, 0.65); }
+
+  .header-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .topic-badge { padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; text-transform: uppercase; white-space: nowrap; }
+  .theme-light .topic-badge { background: linear-gradient(135deg, #DBEAFE, #EFF6FF); color: #1D4ED8; border: 1px solid #BFDBFE; }
+  .theme-dark .topic-badge { background: #FACC15; color: #020617; }
+  .stage-title { font-size: clamp(15px, 2.1vw, 21px); font-weight: 800; line-height: 1.2; }
+
+  .scoreboard {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid rgba(250, 204, 21, 0.55);
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .score-val { font-size: 13px; font-weight: 900; color: #FACC15; }
+  .btn-reset-score { background: #1E293B; color: #CBD5E1; border: none; border-radius: 999px; padding: 2px 7px; font-size: 11px; cursor: pointer; }
+
+  /* Stage Body */
+  .stage-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 10px 18px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .stage-body > * {
+    width: 100%;
+    max-height: 100%;
+  }
+  .stage-enter { animation: fadeInSlide 0.24s ease-out forwards; }
+  @keyframes fadeInSlide {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .stage-footer {
+    padding: 6px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    font-weight: 700;
+    opacity: 0.7;
+    flex-shrink: 0;
+  }
+
+  /* Grids */
+  .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: center; }
+  .grid-3 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .grid-split-5-7 { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: center; }
+  .grid-split-7-5 { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: center; }
+  .quiz-options-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+
+  @media (min-width: 768px) {
+    .stage-wrapper { padding: 12px 18px; }
+    .stage-header { padding: 11px 26px; }
+    .stage-body { padding: 13px 26px; overflow: hidden; }
+    .stage-footer { padding: 7px 26px; }
+    .grid-2 { grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-3 { grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-split-5-7 { grid-template-columns: 5fr 7fr; gap: 20px; }
+    .grid-split-7-5 { grid-template-columns: 7fr 5fr; gap: 20px; }
+    .quiz-options-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  }
+
+  /* Enriched Cards */
+  .card-light {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    padding: 13px 15px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+  }
+  .card-dark {
+    background: #1E293B;
+    border: 1px solid #334155;
+    border-radius: 14px;
+    padding: 13px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+  }
+  .card-hero-blue {
+    background: linear-gradient(135deg, #1D4ED8 0%, #1E3A8A 100%);
+    color: #FFFFFF;
+    border-radius: 16px;
+    padding: 15px 17px;
+    box-shadow: 0 8px 22px rgba(29, 78, 216, 0.22);
+  }
+  .card-hero-dark {
+    background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+    color: #FFFFFF;
+    border-radius: 16px;
+    padding: 15px 17px;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.22);
+  }
+  .card-callout-blue {
+    background: linear-gradient(135deg, #EFF6FF 0%, #F8FAFC 100%);
+    border: 1px solid #BFDBFE;
+    border-left: 5px solid #1D4ED8;
+    border-radius: 12px;
+    padding: 10px 13px;
+    color: #1E293B;
+  }
+  .card-callout-orange {
+    background: linear-gradient(135deg, #FFF7ED 0%, #FFFBEB 100%);
+    border: 1px solid #FED7AA;
+    border-left: 5px solid #F97316;
+    border-radius: 12px;
+    padding: 10px 13px;
+    color: #1E293B;
+  }
+  .card-callout-emerald {
+    background: linear-gradient(135deg, #ECFDF5 0%, #F0FDF4 100%);
+    border: 1px solid #A7F3D0;
+    border-left: 5px solid #059669;
+    border-radius: 12px;
+    padding: 10px 13px;
+    color: #064E3B;
+  }
+
+  /* Step Pills & Solution Reveal */
+  .step-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 5px;
+  }
+  .step-tag {
+    background: #1D4ED8;
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 6px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .step-tag.orange { background: #EA580C; }
+  .step-tag.green { background: #059669; }
+
+  .btn-reveal {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 15px;
+    border-radius: 11px;
+    border: none;
+    background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+    color: #FACC15;
+    font-weight: 800;
+    font-size: 13px;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.2);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    align-self: flex-start;
+  }
+  .btn-reveal:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.28);
+  }
+
+  /* Slide 2 Table (Light Theme) */
+  .assign-table-wrap {
+    width: 100%;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid #CBD5E1;
+    background: #FFFFFF;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+  }
+  .assign-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+  .assign-table thead tr {
+    background: linear-gradient(90deg, #1D4ED8 0%, #2563EB 100%);
+    color: #FFFFFF;
+  }
+  .assign-table th {
+    padding: 9px 12px;
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+  }
+  .assign-table td {
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1E293B;
+    border-top: 1px solid #E2E8F0;
+    vertical-align: middle;
+  }
+  .assign-table tbody tr:nth-child(even) {
+    background: #F8FAFC;
+  }
+  .role-chip {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 800;
+    background: #EFF6FF;
+    color: #1D4ED8;
+    border: 1px solid #BFDBFE;
+    white-space: nowrap;
+  }
+  .role-chip.orange {
+    background: #FFF7ED;
+    color: #EA580C;
+    border-color: #FED7AA;
+  }
+
+  /* Slide 3 Goal Cards (Light Theme) */
+  .goal-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 15px;
+    padding: 13px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    height: 100%;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+  }
+  .goal-card.blue-border { border-top: 4px solid #1D4ED8; }
+  .goal-card.orange-border { border-top: 4px solid #F97316; }
+  .goal-card.green-border { border-top: 4px solid #10B981; }
+  .goal-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: #334155;
+    font-weight: 600;
+  }
+  .goal-list li {
+    padding-left: 13px;
+    position: relative;
+  }
+  .goal-list li::before {
+    content: "•";
+    position: absolute;
+    left: 0;
+    color: #1D4ED8;
+    font-weight: 900;
+  }
+  .goal-card.orange-border .goal-list li::before { color: #EA580C; }
+  .goal-card.green-border .goal-list li::before { color: #059669; }
+  .formula-pill-light {
+    margin-top: auto;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: #EFF6FF;
+    border: 1px solid #BFDBFE;
+    text-align: center;
+    font-weight: 900;
+    font-size: 14px;
+    color: #1D4ED8;
+  }
+
+  /* SVG Figure Box */
+  .svg-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 8px;
+    border-radius: 14px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+  }
+  .theme-dark .svg-box { background: #1E293B; border-color: #334155; }
+  .svg-box svg {
+    width: 100%;
+    height: auto;
+    max-height: min(215px, 36vh);
+    display: block;
+    overflow: visible;
+  }
+
+  /* Interactive Geometry Lab Box */
+  .geo-lab {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    background: #FFFFFF;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 14px;
+    padding: 8px 10px;
+    gap: 6px;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+  }
+  .theme-dark .geo-lab {
+    background: #1E293B;
+    border-color: #334155;
+  }
+  .geo-lab-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .geo-angle-badge {
+    font-size: 12px;
+    font-weight: 900;
+    color: #1D4ED8;
+    background: #EFF6FF;
+    padding: 2px 8px;
+    border-radius: 8px;
+  }
+  .theme-dark .geo-angle-badge {
+    color: #FACC15;
+    background: #0F172A;
+  }
+  .geo-mode-btn {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 8px;
+    border: 1px solid #CBD5E1;
+    background: #F8FAFC;
+    color: #0F172A;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .geo-mode-btn.active-3d {
+    background: linear-gradient(135deg, #1D4ED8, #4F46E5);
+    color: #FFFFFF;
+    border-color: #1D4ED8;
+  }
+  .theme-dark .geo-mode-btn {
+    background: #0F172A;
+    color: #F8FAFC;
+    border-color: #475569;
+  }
+  .theme-dark .geo-mode-btn.active-3d {
+    background: #FACC15;
+    color: #020617;
+    border-color: #FACC15;
+  }
+  .geo-canvas-wrap {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: none;
+    cursor: grab;
+  }
+  .geo-canvas-wrap:active { cursor: grabbing; }
+  .geo-canvas-wrap canvas {
+    width: 100%;
+    height: auto;
+    max-height: min(195px, 32vh);
+    border-radius: 10px;
+    display: block;
+  }
+  .geo-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .geo-slider {
+    flex: 1;
+    min-width: 90px;
+    accent-color: #F97316;
+    height: 5px;
+    cursor: pointer;
+  }
+  .geo-presets {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .geo-preset-btn {
+    padding: 2px 7px;
+    border-radius: 6px;
+    border: 1px solid #CBD5E1;
+    background: #F1F5F9;
+    color: #0F172A;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .geo-preset-btn:hover { background: #DBEAFE; color: #1D4ED8; }
+  .theme-dark .geo-preset-btn {
+    background: #0F172A;
+    border-color: #475569;
+    color: #E2E8F0;
+  }
+  .theme-dark .geo-preset-btn:hover { background: #334155; color: #FACC15; }
+
+  /* Cover 3D Hero Canvas (Light Theme Clean) */
+  .hero-3d-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 18px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
+    touch-action: none;
+    cursor: grab;
+  }
+  .hero-3d-card:active { cursor: grabbing; }
+  .hero-3d-card canvas {
+    width: 100%;
+    max-width: 340px;
+    height: auto;
+    max-height: min(260px, 46vh);
+    display: block;
+  }
+
+  /* Portrait Mobile Optimization */
+  @media (max-width: 767px) and (orientation: portrait) {
+    .assign-table th, .assign-table td { padding: 5px 7px; font-size: 11px; }
+    .role-chip { padding: 1px 6px; font-size: 10px; }
+    .goal-card { padding: 8px 10px; gap: 4px; }
+    .goal-list { font-size: 11.5px; gap: 3px; }
+    .hero-3d-card canvas { max-height: 28vh; }
+  }
+
+  /* Landscape Mobile Optimization */
+  @media (max-height: 540px) and (orientation: landscape) {
+    .stage-wrapper { padding: 3px 6px; }
+    .stage-card { border-radius: 12px; }
+    .stage-header { padding: 4px 12px; }
+    .stage-title { font-size: 13.5px; }
+    .topic-badge { padding: 2px 6px; font-size: 9px; }
+    .stage-body { padding: 4px 12px; }
+    .stage-footer { padding: 2px 12px; font-size: 9.5px; }
+    .grid-2, .grid-split-5-7, .grid-split-7-5 { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .quiz-options-grid { grid-template-columns: 1fr 1fr; gap: 6px; }
+    .card-light, .card-dark, .card-hero-blue, .card-hero-dark { padding: 7px 9px !important; border-radius: 9px; }
+    .card-callout-blue, .card-callout-orange, .card-callout-emerald { padding: 5px 8px !important; border-radius: 8px; }
+    .stage-body p, .stage-body li, .card-callout-blue, .card-callout-orange, .card-callout-emerald, .card-dark, .card-light { font-size: 11.5px !important; line-height: 1.28 !important; }
+    .stage-body h1 { font-size: 22px !important; }
+    .stage-body h2 { font-size: 19px !important; }
+    .stage-body h3 { font-size: 13px !important; }
+    .member-pill { padding: 3px 7px; font-size: 10.5px; }
+    .assign-table th { padding: 4px 8px; font-size: 10.5px; }
+    .assign-table td { padding: 3.5px 8px; font-size: 10.5px; line-height: 1.2; }
+    .role-chip { padding: 1px 6px; font-size: 9.5px; }
+    .goal-card { padding: 6px 8px; gap: 4px; border-radius: 10px; }
+    .goal-list { font-size: 10.5px !important; gap: 3px; line-height: 1.25 !important; }
+    .formula-pill-light { padding: 4px 6px; font-size: 11px; }
+    .hero-3d-card { padding: 4px; border-radius: 11px; }
+    .hero-3d-card canvas { max-height: 54vh; }
+    .quiz-option { padding: 6px 8px !important; border-radius: 9px; gap: 6px; border-width: 1.5px; }
+    .quiz-key { width: 22px; height: 22px; font-size: 11px; border-radius: 6px; }
+    .quiz-opt-text { font-size: 11.5px !important; line-height: 1.2 !important; }
+    .quiz-badge { padding: 1px 5px; font-size: 9px; }
+    .btn-primary, .btn-reveal { padding: 5px 12px !important; font-size: 11.5px !important; border-radius: 9px; }
+    .svg-box { padding: 4px; border-radius: 10px; }
+    .svg-box svg { max-height: 44vh; }
+    .geo-lab { padding: 4px 7px; gap: 3px; border-radius: 10px; }
+    .geo-canvas-wrap canvas { max-height: 36vh; }
+    .geo-angle-badge, .geo-mode-btn, .geo-preset-btn { font-size: 9.5px; padding: 1.5px 6px; }
+    .bottom-toolbar { padding: 3px 8px; }
+    .tool-btn { padding: 4px 7px; font-size: 10px; border-radius: 8px; }
+    .nav-btn { width: 26px; height: 26px; font-size: 10px; border-radius: 8px; }
+    .page-counter { padding: 3px 7px; font-size: 10.5px; border-radius: 8px; }
+  }
+
+  /* Member Pills */
+  .members-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .member-pill {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    padding: 6px 10px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #0F172A;
+  }
+  .member-num {
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    background: #1D4ED8;
+    color: #FFFFFF;
+    font-size: 10px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* Mini Game Quiz Buttons */
+  .quiz-option {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 12px;
+    border: 2px solid #475569;
+    background: #1E293B;
+    color: #F8FAFC;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+    text-align: left;
+  }
+  .quiz-option:hover { background: #273549; border-color: #94A3B8; }
+  .quiz-option.correct { background: #059669; border-color: #34D399; color: #FFFFFF; animation: popWin 0.3s ease; }
+  .quiz-option.wrong { background: #E11D48; border-color: #FDA4AF; color: #FFFFFF; animation: shakeWrong 0.28s ease; }
+  .quiz-key {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: #FACC15;
+    color: #020617;
+    font-weight: 900;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .quiz-opt-text { font-size: 15px; font-weight: 800; line-height: 1.3; }
+  .quiz-badge { margin-left: auto; padding: 2px 8px; border-radius: 999px; background: #FFFFFF; font-size: 10px; font-weight: 900; white-space: nowrap; }
+  @keyframes popWin { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.02); } }
+  @keyframes shakeWrong { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+  /* Buttons */
+  .btn-primary { padding: 10px 20px; border-radius: 12px; border: none; font-weight: 800; font-size: 14px; cursor: pointer; }
+  .btn-yellow { background: #FACC15; color: #020617; }
+  .btn-green { background: #10B981; color: #020617; }
+  .btn-dark { background: #0F172A; color: #FFFFFF; }
+
+  /* Bottom Toolbar */
+  .bottom-toolbar {
+    background: #020617;
+    border-top: 1px solid #1E293B;
+    padding: 7px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+    z-index: 30;
+  }
+  .toolbar-group { display: flex; align-items: center; gap: 6px; }
+  .tool-btn {
+    padding: 7px 11px;
+    border-radius: 10px;
+    border: 1px solid #334155;
+    background: #1E293B;
+    color: #F8FAFC;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .tool-btn.edit-on { background: #EA580C; border-color: #FACC15; color: #FFFFFF; }
+  .tool-btn.export-btn { background: #059669; border-color: #10B981; color: #FFFFFF; }
+  .nav-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: none;
+    background: #1E293B;
+    color: #FFFFFF;
+    font-weight: 900;
+    font-size: 13px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .nav-btn.next { background: #2563EB; }
+  .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .page-counter { padding: 6px 11px; border-radius: 10px; background: #0F172A; border: 1px solid #334155; color: #FFFFFF; font-size: 12.5px; font-weight: 800; white-space: nowrap; }
+  .page-counter span { color: #FB923C; }
+
+  @media (max-width: 520px) { .hide-xs { display: none; } }
+
+  /* Index Modal */
+  .overview-modal { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.94); z-index: 50; display: flex; flex-direction: column; padding: 16px; }
+  .overview-header { max-width: 1150px; width: 100%; margin: 0 auto; padding-bottom: 10px; border-bottom: 1px solid #1E293B; display: flex; align-items: center; justify-content: space-between; color: #FFFFFF; }
+  .overview-grid { max-width: 1150px; width: 100%; margin: 0 auto; flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; padding: 14px 0; }
+  .overview-item { padding: 10px; border-radius: 12px; border: 1px solid #334155; background: #0F172A; color: #F8FAFC; text-align: left; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; min-height: 82px; }
+  .overview-item.light-item { background: #FFFFFF; color: #0F172A; border-color: #CBD5E1; }
+  .overview-item.active-item { border: 2px solid #F97316; }
+
+  .editing-active [data-editable] { outline: 2px dashed #F97316; outline-offset: 2px; border-radius: 4px; cursor: text; }
+  .editing-active [data-editable]:focus { outline: 2px solid #2563EB; background-color: rgba(59, 130, 246, 0.12); }
+</style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.hidden{display:none}</style></head>
+<body class="">
+<div class="app-shell">
+  <div class="progress-track">
+    <div id="progressBar" class="progress-fill" style="width: 4.34783%;"></div>
+  </div>
+
+  <div id="editBanner" class="edit-banner hidden">
+    <span>✏️ CHẾ ĐỘ CHỈNH SỬA: Chạm trực tiếp vào chữ hoặc công thức để sửa.</span>
+    <button type="button" onclick="exportStandaloneHTML()" class="btn-banner-save">💾 Lưu &amp; Xuất file</button>
+  </div>
+
+  <div id="toastBox" class="toast-box hidden">
+    <span style="color: #34D399; font-size: 16px;">✔</span>
+    <span id="toastText">Đã xuất file Bài 4 nhóm 3.html!</span>
+  </div>
+
+  <main id="stageContainer" class="stage-wrapper">
+    <div id="stageCard" class="stage-card theme-light">
+      <header id="stageHeader" class="stage-header hidden">
+        <div class="header-left">
+          <span id="topicBadge" data-editable="" class="topic-badge" contenteditable="false">Tổ chức thực hiện</span>
+          <h2 id="stageTitle" data-editable="" class="stage-title" contenteditable="false">Bảng Phân Công Nhiệm Vụ – Nhóm 3</h2>
+        </div>
+        <div id="gameScoreboard" class="scoreboard hidden">
+          <span>🏆</span>
+          <span class="hide-xs" style="font-size: 12px; color: #CBD5E1; font-weight: 700;">Điểm:</span>
+          <span id="scoreValue" class="score-val">0 / 40</span>
+          <button type="button" onclick="resetGame()" title="Đặt lại điểm" class="btn-reset-score">↻</button>
+        </div>
+      </header>
+
+      <div id="stageBody" class="stage-body stage-enter">
+    <div class="grid-split-7-5" style="height: 100%;">
+      <div style="display: flex; flex-direction: column; justify-content: center; gap: 10px;">
+        <h1 data-editable="" style="font-size: clamp(32px, 5vw, 54px); font-weight: 900; color: #0F172A; line-height: 1.08;" contenteditable="false">Bài 4&nbsp;</h1>
+        <p data-editable="" style="font-size: clamp(15px, 2.2vw, 20px); font-weight: 800; color: #1D4ED8;" contenteditable="false">
+          Phép quay <span class="math"><i>Q</i><sub>(O; α)</sub></span> và Phép đối xứng tâm <span class="math"><i>Đ</i><sub>O</sub></span>
+        </p>
+        <div class="card-light">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid #E2E8F0;">
+            <span data-editable="" style="font-size: 14.5px; font-weight: 900; color: #EA580C;" contenteditable="false">👥 Thực hiện: Nhóm 3</span>
+            <span style="font-size: 11px; font-weight: 800; color: #1D4ED8; background: #EFF6FF; padding: 2px 8px; border-radius: 999px;">6 Thành viên</span>
+          </div>
+          <div class="members-grid">
+            <div class="member-pill"><span class="member-num">1</span><span data-editable="" contenteditable="false">Lâm Huỳnh Tấn Phát</span></div>
+            <div class="member-pill"><span class="member-num">2</span><span data-editable="" contenteditable="false">Nguyễn Thiện Nhân</span></div>
+            <div class="member-pill"><span class="member-num">3</span><span data-editable="" contenteditable="false">Nguyễn Quốc Thịnh</span></div>
+            <div class="member-pill"><span class="member-num">4</span><span data-editable="" contenteditable="false">Nguyễn Chí Khang</span></div>
+            <div class="member-pill"><span class="member-num">5</span><span data-editable="" contenteditable="false">Nguyễn Lê Huy</span></div>
+            <div class="member-pill"><span class="member-num">6</span><span data-editable="" contenteditable="false">Đoàn Tấn Hảo</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-3d-card" title="Kéo chuột hoặc vuốt tay để xoay góc nhìn 3D">
+        <canvas id="cover3DCanvas" width="360" height="295"></canvas>
+      </div>
+    </div></div>
+
+      <footer id="stageFooter" class="stage-footer">
+        <span data-editable="" contenteditable="false">Bài 4</span>
+        <span data-editable="" contenteditable="false">Nhóm 3</span>
+      </footer>
+    </div>
+
+    <div id="overviewDrawer" class="overview-modal hidden">
+      <div class="overview-header">
+        <h3 style="font-size: 17px; font-weight: 800;">📑 Mục lục • Bài 4 (Nhóm 3)</h3>
+        <button type="button" onclick="toggleOverview()" class="tool-btn">✕ Đóng</button>
+      </div>
+      <div id="overviewGrid" class="overview-grid"></div>
+    </div>
+  </main>
+
+  <nav class="bottom-toolbar">
+    <div class="toolbar-group">
+      <button type="button" onclick="toggleOverview()" class="tool-btn">
+        <span style="color: #60A5FA;">☰</span>
+        <span class="hide-xs">Mục lục</span>
+      </button>
+      <button type="button" id="btnToggleEdit" onclick="toggleEditMode()" class="tool-btn"><span>✏️</span><span>Chỉnh sửa</span></button>
+      <button type="button" onclick="exportStandaloneHTML()" class="tool-btn export-btn">
+        <span>💾</span>
+        <span>Xuất file</span>
+      </button>
+    </div>
+
+    <div class="toolbar-group">
+      <button type="button" id="btnPrev" onclick="prevPage()" class="nav-btn" disabled="">◀</button>
+      <div class="page-counter">
+        <span id="currentPageNum">1</span> / 23
+      </div>
+      <button type="button" id="btnNext" onclick="nextPage()" class="nav-btn next">▶</button>
+    </div>
+
+    <div class="toolbar-group">
+      <button type="button" onclick="toggleFullscreen()" class="tool-btn">
+        <span style="color: #FACC15;">⛶</span>
+        <span class="hide-xs">Toàn màn hình</span>
+      </button>
+    </div>
+  </nav>
+</div>
+
+<script>
+// Helper tạo phân số, vectơ, phép quay Q_(O; alpha) và phép đối xứng tâm Đ_O
+const frac = (num, den) => `<span class="frac"><span class="num">${num}</span><span class="den">${den}</span></span>`;
+const vec = (txt) => `<span class="vec"><i>${txt}</i></span>`;
+const Q = (center, angle) => `<span class="math"><i>Q</i><sub>(${center}; ${angle})</sub></span>`;
+const D_O = (center = 'O') => `<span class="math"><i>Đ</i><sub>${center}</sub></span>`;
+
+// Các hình vẽ minh họa SVG sắc nét
+const SVGs = {
+  fig1_20b: `
+  <svg viewBox="0 0 360 180">
+    <g transform="translate(95, 78)">
+      <circle cx="0" cy="0" r="44" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="3.5"/>
+      <polygon points="0,-50 -7,-38 7,-38" fill="#1D4ED8" transform="rotate(-15)"/>
+      <polygon points="0,50 -7,38 7,38" fill="#1D4ED8" transform="rotate(-15)"/>
+      <text x="44" y="-32" font-size="22" font-weight="900" fill="#1D4ED8">+</text>
+      <text x="0" y="68" text-anchor="middle" font-size="13" font-weight="800" fill="#1D4ED8">Chiều dương (+)</text>
+    </g>
+    <g transform="translate(265, 78)">
+      <circle cx="0" cy="0" r="44" fill="#FFF7ED" stroke="#F97316" stroke-width="3.5"/>
+      <polygon points="0,-50 -7,-38 7,-38" fill="#F97316" transform="rotate(15)"/>
+      <polygon points="0,50 -7,38 7,38" fill="#F97316" transform="rotate(15)"/>
+      <text x="44" y="-32" font-size="22" font-weight="900" fill="#F97316">−</text>
+      <text x="0" y="68" text-anchor="middle" font-size="13" font-weight="800" fill="#F97316">Chiều âm (−)</text>
+    </g>
+    <text x="180" y="174" text-anchor="middle" font-size="12" font-weight="700" fill="#64748B">Hình 1.20b</text>
+  </svg>`,
+
+  fig1_22_solved: `
+  <svg viewBox="0 0 290 225">
+    <polygon points="105,26 30,175 180,175" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="3.5"/>
+    <polygon points="105,26 180,175 255,26" fill="#FFF7ED" stroke="#F97316" stroke-width="3" stroke-dasharray="5 4"/>
+    <line x1="30" y1="175" x2="255" y2="26" stroke="#10B981" stroke-width="2.5" stroke-dasharray="4 4"/>
+    <circle cx="255" cy="26" r="5" fill="#F97316"/>
+    <text x="98" y="18" font-size="17" font-weight="800" fill="#1D4ED8">A</text>
+    <text x="12" y="185" font-size="17" font-weight="800" fill="#1D4ED8">B</text>
+    <text x="184" y="190" font-size="17" font-weight="800" fill="#1D4ED8">C</text>
+    <text x="262" y="30" font-size="17" font-weight="800" fill="#F97316">D</text>
+    <text x="145" y="218" text-anchor="middle" font-size="12" font-weight="700" fill="#64748B">Hình 1.22</text>
+  </svg>`,
+
+  fig1_24: `
+  <svg viewBox="0 0 420 190">
+    <g transform="translate(0, 2)">
+      <line x1="100" y1="158" x2="175" y2="138" stroke="#38BDF8" stroke-width="1.5"/>
+      <line x1="100" y1="158" x2="185" y2="88" stroke="#38BDF8" stroke-width="1.5"/>
+      <line x1="100" y1="158" x2="140" y2="68" stroke="#38BDF8" stroke-width="1.5"/>
+      <line x1="100" y1="158" x2="95" y2="58" stroke="#FB923C" stroke-width="1.5"/>
+      <line x1="100" y1="158" x2="55" y2="28" stroke="#FB923C" stroke-width="1.5"/>
+      <line x1="100" y1="158" x2="35" y2="78" stroke="#FB923C" stroke-width="1.5"/>
+      <polygon points="175,138 185,88 140,68" fill="#EFF6FF" stroke="#EF4444" stroke-width="2.5"/>
+      <polygon points="95,58 55,28 35,78" fill="#FFF7ED" stroke="#EF4444" stroke-width="2.5"/>
+      <text x="178" y="151" font-size="13" font-weight="800" fill="#1D4ED8">A</text>
+      <text x="190" y="90" font-size="13" font-weight="800" fill="#1D4ED8">B</text>
+      <text x="132" y="61" font-size="13" font-weight="800" fill="#1D4ED8">C</text>
+      <text x="98" y="51" font-size="13" font-weight="800" fill="#F97316">A'</text>
+      <text x="45" y="21" font-size="13" font-weight="800" fill="#F97316">B'</text>
+      <text x="18" y="81" font-size="13" font-weight="800" fill="#F97316">C'</text>
+      <circle cx="100" cy="158" r="4" fill="#0F172A"/>
+      <text x="95" y="175" font-size="14" font-weight="800" fill="#0F172A">O</text>
+    </g>
+    <g transform="translate(215, 2)">
+      <line x1="95" y1="158" x2="160" y2="68" stroke="#38BDF8" stroke-width="2"/>
+      <line x1="95" y1="158" x2="35" y2="63" stroke="#FB923C" stroke-width="2"/>
+      <circle cx="160" cy="68" r="34" fill="#EFF6FF" stroke="#EF4444" stroke-width="2.5"/>
+      <circle cx="35" cy="63" r="34" fill="#FFF7ED" stroke="#EF4444" stroke-width="2.5"/>
+      <line x1="160" y1="68" x2="160" y2="34" stroke="#0F172A" stroke-width="1.5" stroke-dasharray="3 3"/>
+      <line x1="35" y1="63" x2="35" y2="29" stroke="#0F172A" stroke-width="1.5" stroke-dasharray="3 3"/>
+      <text x="164" y="56" font-size="12" font-weight="800" fill="#0F172A">R</text>
+      <text x="39" y="51" font-size="12" font-weight="800" fill="#0F172A">R</text>
+      <text x="166" y="73" font-size="13" font-weight="800" fill="#1D4ED8">I</text>
+      <text x="20" y="68" font-size="13" font-weight="800" fill="#F97316">I'</text>
+      <circle cx="95" cy="158" r="4" fill="#0F172A"/>
+      <text x="90" y="175" font-size="14" font-weight="800" fill="#0F172A">O</text>
+    </g>
+    <text x="210" y="187" text-anchor="middle" font-size="12" font-weight="700" fill="#64748B">Hình 1.24</text>
+  </svg>`,
+
+  fig1_29: `
+  <svg viewBox="0 0 380 180">
+    <g transform="translate(15, 8)">
+      <rect x="10" y="5" width="130" height="60" fill="#0F172A" rx="4"/>
+      <path d="M 10 65 A 60 60 0 0 1 70 5 A 36 36 0 0 1 106 41 A 24 24 0 0 1 82 65" fill="none" stroke="#FACC15" stroke-width="2"/>
+      <circle cx="75" cy="80" r="4" fill="#EF4444"/>
+      <text x="83" y="84" font-size="13" font-weight="800" fill="#EF4444">O</text>
+      <rect x="10" y="95" width="130" height="60" fill="#0F172A" rx="4"/>
+      <path d="M 140 95 A 60 60 0 0 1 80 155 A 36 36 0 0 1 44 119 A 24 24 0 0 1 68 95" fill="none" stroke="#FACC15" stroke-width="2"/>
+      <text x="75" y="168" text-anchor="middle" font-size="11" font-weight="700" fill="#64748B">Hình 1.29a</text>
+    </g>
+    <g transform="translate(268, 88)">
+      <path d="M 0 0 C 0 -42 35 -42 35 -20 C 35 -8 18 0 0 0 Z" fill="#38BDF8" fill-opacity="0.35" stroke="#0284C7" stroke-width="2"/>
+      <path d="M 0 0 C 42 0 42 35 20 35 C 8 35 0 18 0 0 Z" fill="#38BDF8" fill-opacity="0.35" stroke="#0284C7" stroke-width="2"/>
+      <path d="M 0 0 C 0 42 -35 42 -35 20 C -35 8 -18 0 0 0 Z" fill="#38BDF8" fill-opacity="0.35" stroke="#0284C7" stroke-width="2"/>
+      <path d="M 0 0 C -42 0 -42 -35 -20 -35 C -8 -35 0 -18 0 0 Z" fill="#38BDF8" fill-opacity="0.35" stroke="#0284C7" stroke-width="2"/>
+      <circle cx="0" cy="0" r="4.5" fill="#F97316"/>
+      <text x="8" y="-6" font-size="14" font-weight="800" fill="#F97316">O</text>
+      <text x="0" y="78" text-anchor="middle" font-size="11" font-weight="700" fill="#64748B">Hình 1.29b</text>
+    </g>
+  </svg>`,
+
+  parallelogram: `
+  <svg viewBox="0 0 300 195">
+    <polygon points="80,40 260,40 220,148 40,148" fill="#1E293B" stroke="#60A5FA" stroke-width="3"/>
+    <line x1="80" y1="40" x2="220" y2="148" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <line x1="260" y1="40" x2="40" y2="148" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <circle cx="150" cy="94" r="5" fill="#FACC15"/>
+    <text x="145" y="116" font-size="15" font-weight="800" fill="#FACC15">O</text>
+    <text x="68" y="32" font-size="16" font-weight="800" fill="#F8FAFC">D</text>
+    <text x="265" y="32" font-size="16" font-weight="800" fill="#F8FAFC">C</text>
+    <text x="24" y="162" font-size="16" font-weight="800" fill="#F8FAFC">A</text>
+    <text x="225" y="162" font-size="16" font-weight="800" fill="#F8FAFC">B</text>
+  </svg>`,
+
+  oxyCircle: `
+  <svg viewBox="0 0 260 215">
+    <line x1="25" y1="140" x2="235" y2="140" stroke="#94A3B8" stroke-width="2"/>
+    <polygon points="240,140 231,136 231,144" fill="#94A3B8"/>
+    <line x1="95" y1="198" x2="95" y2="18" stroke="#94A3B8" stroke-width="2"/>
+    <polygon points="95,13 91,22 99,22" fill="#94A3B8"/>
+    <circle cx="165" cy="140" r="34" fill="#3B82F6" fill-opacity="0.22" stroke="#60A5FA" stroke-width="2.5"/>
+    <circle cx="165" cy="140" r="4.5" fill="#60A5FA"/>
+    <circle cx="95" cy="72" r="34" fill="#FACC15" fill-opacity="0.16" stroke="#FACC15" stroke-width="2.5" stroke-dasharray="4 4"/>
+    <circle cx="95" cy="72" r="4.5" fill="#FACC15"/>
+    <path d="M 165 140 A 68 68 0 0 0 95 72" fill="none" stroke="#34D399" stroke-width="2" stroke-dasharray="3 3"/>
+    <text x="80" y="156" font-size="13" font-weight="800" fill="#CBD5E1">O</text>
+    <text x="230" y="156" font-size="13" font-weight="800" fill="#CBD5E1">x</text>
+    <text x="103" y="23" font-size="13" font-weight="800" fill="#CBD5E1">y</text>
+    <text x="160" y="160" font-size="13" font-weight="800" fill="#60A5FA">I(2;0)</text>
+    <text x="48" y="72" font-size="13" font-weight="800" fill="#FACC15">I'(0;2)</text>
+  </svg>`,
+
+  fig1_30: `
+  <svg viewBox="0 0 240 215">
+    <g transform="translate(120, 102)">
+      ${Array.from({length: 8}).map((_, i) => `
+        <ellipse cx="0" cy="-40" rx="17" ry="40" fill="#3B82F6" fill-opacity="0.14" stroke="#60A5FA" stroke-width="2" transform="rotate(${i * 45})"/>
+      `).join('')}
+      <circle cx="0" cy="0" r="5.5" fill="#EF4444"/>
+      <text x="8" y="6" font-size="14" font-weight="900" fill="#EF4444">O</text>
+    </g>
+    <text x="120" y="206" text-anchor="middle" font-size="12" font-weight="700" fill="#94A3B8">Hình 1.30</text>
+  </svg>`,
+
+  fig1_32: `
+  <svg viewBox="0 0 240 215">
+    <g transform="translate(120, 102)">
+      <circle cx="0" cy="0" r="80" fill="#0F172A" stroke="#334155" stroke-width="3"/>
+      ${[0, 120, 240].map(deg => `
+        <g transform="rotate(${deg})">
+          <path d="M 0 0 C 28 -32 62 -25 76 0 C 52 14 25 8 0 0 Z" fill="#F8FAFC" fill-opacity="0.92"/>
+          <path d="M 0 0 C 18 -48 45 -68 63 -50 C 48 -28 24 -12 0 0 Z" fill="#38BDF8" fill-opacity="0.55"/>
+          <line x1="0" y1="0" x2="0" y2="-80" stroke="#F97316" stroke-width="2" stroke-dasharray="4 3"/>
+        </g>
+      `).join('')}
+      <circle cx="0" cy="0" r="5" fill="#FACC15"/>
+    </g>
+    <text x="120" y="206" text-anchor="middle" font-size="12" font-weight="700" fill="#64748B">Hình 1.32</text>
+  </svg>`
+};
+
+/* Mô hình 3D bông hoa 6 cánh đối xứng quay động ở Trang 1 */
+const cover3DState = {
+  angle: 0.4,
+  yaw: 0.42,
+  pitch: 0.56,
+  rafId: null,
+  dragging: false,
+  lastX: 0,
+  lastY: 0
+};
+
+function stopCover3D() {
+  if (cover3DState.rafId) {
+    cancelAnimationFrame(cover3DState.rafId);
+    cover3DState.rafId = null;
+  }
+}
+
+function initCover3D() {
+  stopCover3D();
+  const canvas = document.getElementById('cover3DCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const startDrag = (x, y) => {
+    cover3DState.dragging = true;
+    cover3DState.lastX = x;
+    cover3DState.lastY = y;
+  };
+  const moveDrag = (x, y) => {
+    if (!cover3DState.dragging) return;
+    cover3DState.yaw += (x - cover3DState.lastX) * 0.012;
+    cover3DState.pitch = Math.max(0.22, Math.min(1.15, cover3DState.pitch + (y - cover3DState.lastY) * 0.01));
+    cover3DState.lastX = x;
+    cover3DState.lastY = y;
+  };
+  const endDrag = () => { cover3DState.dragging = false; };
+
+  canvas.addEventListener('mousedown', e => startDrag(e.clientX, e.clientY));
+  window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
+  window.addEventListener('mouseup', endDrag);
+  canvas.addEventListener('touchstart', e => {
+    if (e.touches.length === 1) startDrag(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  canvas.addEventListener('touchmove', e => {
+    if (e.touches.length === 1) moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  canvas.addEventListener('touchend', endDrag);
+
+  const palette = [
+    { stroke: '#3B82F6', fill: 'rgba(59, 130, 246, 0.24)' },
+    { stroke: '#8B5CF6', fill: 'rgba(139, 92, 246, 0.22)' },
+    { stroke: '#EC4899', fill: 'rgba(236, 72, 153, 0.22)' },
+    { stroke: '#F97316', fill: 'rgba(249, 115, 22, 0.24)' },
+    { stroke: '#10B981', fill: 'rgba(16, 185, 129, 0.24)' },
+    { stroke: '#0EA5E9', fill: 'rgba(14, 165, 233, 0.24)' }
+  ];
+
+  function renderFrame() {
+    const c = document.getElementById('cover3DCanvas');
+    if (!c) return;
+    const W = c.width, H = c.height;
+    const cx = W / 2, cy = H / 2;
+    ctx.clearRect(0, 0, W, H);
+
+    if (!cover3DState.dragging) {
+      cover3DState.angle += 0.012;
+    }
+
+    const proj = (x, y, z) => {
+      const cosY = Math.cos(cover3DState.yaw), sinY = Math.sin(cover3DState.yaw);
+      const rx = x * cosY - y * sinY;
+      const ry = x * sinY + y * cosY;
+      const tilt = Math.sin(cover3DState.pitch);
+      return {
+        x: cx + rx,
+        y: cy - ry * tilt - z * Math.cos(cover3DState.pitch)
+      };
+    };
+
+    // Vòng quỹ đạo tham chiếu
+    ctx.beginPath();
+    for (let t = 0; t <= 64; t++) {
+      const a = (t / 64) * Math.PI * 2;
+      const pt = proj(104 * Math.cos(a), 104 * Math.sin(a), 0);
+      t === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y);
+    }
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.42)';
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([5, 5]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Trục đối xứng thẳng đứng
+    const zBot = proj(0, 0, -68);
+    const zTop = proj(0, 0, 74);
+    ctx.beginPath();
+    ctx.moveTo(zBot.x, zBot.y);
+    ctx.lineTo(zTop.x, zTop.y);
+    ctx.strokeStyle = '#F59E0B';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 6 cánh đối xứng quay 3D
+    for (let i = 0; i < 6; i++) {
+      const baseA = cover3DState.angle + (i * Math.PI) / 3;
+      const col = palette[i % palette.length];
+      const R = 96;
+      const spread = 0.27;
+      const p0 = proj(0, 0, 0);
+      const p1 = proj(R * 0.56 * Math.cos(baseA - spread), R * 0.56 * Math.sin(baseA - spread), 14);
+      const p2 = proj(R * Math.cos(baseA), R * Math.sin(baseA), 0);
+      const p3 = proj(R * 0.56 * Math.cos(baseA + spread), R * 0.56 * Math.sin(baseA + spread), -14);
+
+      ctx.beginPath();
+      ctx.moveTo(p0.x, p0.y);
+      ctx.lineTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.lineTo(p3.x, p3.y);
+      ctx.closePath();
+      ctx.fillStyle = col.fill;
+      ctx.fill();
+      ctx.strokeStyle = col.stroke;
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+    }
+
+    // Tâm O
+    const pO = proj(0, 0, 0);
+    ctx.beginPath();
+    ctx.arc(pO.x, pO.y, 5.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#0F172A';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.stroke();
+    ctx.font = '900 14px Inter, sans-serif';
+    ctx.fillStyle = '#0F172A';
+    ctx.fillText('O', pO.x + 9, pO.y - 7);
+
+    cover3DState.rafId = requestAnimationFrame(renderFrame);
+  }
+  renderFrame();
+}
+
+/* Interactive Geometry Lab Builder (2D & 3D Real-time Engine) */
+const LAB_CONFIGS = {
+  defRotation: {
+    defaultAngle: 110, min: -180, max: 360,
+    presets: [
+      { label: '0°', val: 0 },
+      { label: '+90°', val: 90 },
+      { label: '−90°', val: -90 },
+      { label: '180°', val: 180 }
+    ],
+    caption: "Kéo thanh trượt hoặc xoay 3D để quan sát OM' = OM và góc (OM, OM') = α"
+  },
+  example1Square: {
+    defaultAngle: 90, min: -180, max: 360,
+    presets: [
+      { label: '0°', val: 0 },
+      { label: 'π/2 (90°)', val: 90 },
+      { label: '−π/2 (−90°)', val: -90 },
+      { label: 'π (180°)', val: 180 }
+    ],
+    caption: 'Hình vuông ABCD tâm O • Bấm góc để kiểm tra ảnh điểm A'
+  },
+  propSegment: {
+    defaultAngle: 75, min: -180, max: 360,
+    presets: [
+      { label: '0°', val: 0 },
+      { label: '60°', val: 60 },
+      { label: '120°', val: 120 },
+      { label: '180°', val: 180 }
+    ],
+    caption: "Đoạn thẳng MN quay quanh O luôn giữ nguyên độ dài M'N' = MN"
+  },
+  example2Triangle: {
+    defaultAngle: 120, min: -180, max: 360,
+    presets: [
+      { label: '0°', val: 0 },
+      { label: '120°', val: 120 },
+      { label: '240°', val: 240 },
+      { label: '−120°', val: -120 }
+    ],
+    caption: 'Tam giác đều ABC tâm O • Góc 120° biến tam giác thành chính nó'
+  },
+  pointSymmetry: {
+    defaultAngle: 180, min: 0, max: 180,
+    presets: [
+      { label: '0° (Gốc)', val: 0 },
+      { label: '90°', val: 90 },
+      { label: '180° (Đ_O)', val: 180 }
+    ],
+    caption: 'Phép đối xứng tâm Đ_O chính là phép quay tâm O góc 180°'
+  },
+  oxyCircle: {
+    defaultAngle: 90, min: -180, max: 360,
+    presets: [
+      { label: '0°', val: 0 },
+      { label: 'π/2 (90°)', val: 90 },
+      { label: 'π (180°)', val: 180 },
+      { label: '−π/2', val: -90 }
+    ],
+    caption: 'Đường tròn (C) tâm I(2; 0) quay quanh O(0; 0) góc α'
+  }
+};
+
+const labState = {
+  type: null,
+  angle: 90,
+  is3D: true,
+  yaw: 0.48,
+  pitch: 0.62,
+  isDark: false
+};
+
+function buildGeoLabHTML(type, isDark = false) {
+  const cfg = LAB_CONFIGS[type];
+  labState.type = type;
+  labState.angle = cfg.defaultAngle;
+  labState.isDark = isDark;
+  const presetsHtml = cfg.presets.map(p =>
+    `<button type="button" class="geo-preset-btn" onclick="setLabAngle(${p.val})">${p.label}</button>`
+  ).join('');
+  return `
+  <div class="geo-lab">
+    <div class="geo-lab-top">
+      <span id="geoAngleBadge" class="geo-angle-badge">Góc quay α = ${cfg.defaultAngle}°</span>
+      <button type="button" id="geoModeBtn" class="geo-mode-btn ${labState.is3D ? 'active-3d' : ''}" onclick="toggleLab3D()">
+        ${labState.is3D ? '🧊 Không gian 3D' : '📐 Mặt phẳng 2D'}
+      </button>
+    </div>
+    <div id="geoCanvasWrap" class="geo-canvas-wrap" title="Kéo để xoay góc nhìn 3D">
+      <canvas id="geoLabCanvas" width="380" height="235"></canvas>
+    </div>
+    <div class="geo-controls">
+      <input id="geoAngleSlider" type="range" class="geo-slider" min="${cfg.min}" max="${cfg.max}" value="${cfg.defaultAngle}" oninput="setLabAngle(this.value)">
+      <div class="geo-presets">${presetsHtml}</div>
+    </div>
+    <div style="font-size: 11px; font-weight: 700; color: ${isDark ? '#94A3B8' : '#64748B'}; text-align: center;">
+      ${cfg.caption}
+    </div>
+  </div>`;
+}
+
+function setLabAngle(val) {
+  labState.angle = Number(val);
+  const slider = document.getElementById('geoAngleSlider');
+  const badge = document.getElementById('geoAngleBadge');
+  if (slider) slider.value = labState.angle;
+  if (badge) badge.textContent = `Góc quay α = ${labState.angle}°`;
+  drawGeoLab();
+}
+
+function toggleLab3D() {
+  labState.is3D = !labState.is3D;
+  const btn = document.getElementById('geoModeBtn');
+  if (btn) {
+    btn.className = `geo-mode-btn ${labState.is3D ? 'active-3d' : ''}`;
+    btn.textContent = labState.is3D ? '🧊 Không gian 3D' : '📐 Mặt phẳng 2D';
+  }
+  drawGeoLab();
+}
+
+function initGeoLabEvents() {
+  const wrap = document.getElementById('geoCanvasWrap');
+  if (!wrap) return;
+  let dragging = false, lastX = 0, lastY = 0;
+  const startDrag = (x, y) => { dragging = true; lastX = x; lastY = y; };
+  const moveDrag = (x, y) => {
+    if (!dragging || !labState.is3D) return;
+    labState.yaw += (x - lastX) * 0.012;
+    labState.pitch = Math.max(0.25, Math.min(1.15, labState.pitch + (y - lastY) * 0.01));
+    lastX = x; lastY = y;
+    drawGeoLab();
+  };
+  const endDrag = () => { dragging = false; };
+  wrap.addEventListener('mousedown', e => startDrag(e.clientX, e.clientY));
+  window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
+  window.addEventListener('mouseup', endDrag);
+  wrap.addEventListener('touchstart', e => {
+    if (e.touches.length === 1) startDrag(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  wrap.addEventListener('touchmove', e => {
+    if (e.touches.length === 1) moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  wrap.addEventListener('touchend', endDrag);
+  drawGeoLab();
+}
+
+function drawGeoLab() {
+  const canvas = document.getElementById('geoLabCanvas');
+  if (!canvas || !labState.type) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const cx = W / 2, cy = H / 2 + 8;
+  const rad = (labState.angle * Math.PI) / 180;
+  const is3D = labState.is3D;
+  const dark = labState.isDark;
+
+  const proj = (x, y, z = 0) => {
+    if (!is3D) return { x: cx + x, y: cy - y };
+    const cosY = Math.cos(labState.yaw), sinY = Math.sin(labState.yaw);
+    const rx = x * cosY - y * sinY;
+    const ry = x * sinY + y * cosY;
+    const tilt = Math.sin(labState.pitch);
+    return { x: cx + rx, y: cy - ry * tilt - z * Math.cos(labState.pitch) };
+  };
+
+  const rot2D = (x, y, a) => ({
+    x: x * Math.cos(a) - y * Math.sin(a),
+    y: x * Math.sin(a) + y * Math.cos(a)
+  });
+
+  const drawDot = (pt, color, label, dx = 8, dy = -6) => {
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, 4.8, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = dark ? '#0F172A' : '#FFFFFF';
+    ctx.stroke();
+    if (label) {
+      ctx.font = '800 13px Inter, sans-serif';
+      ctx.fillStyle = color;
+      ctx.fillText(label, pt.x + dx, pt.y + dy);
+    }
+  };
+
+  const drawLine = (p1, p2, color, width = 2.5, dash = []) => {
+    ctx.save();
+    ctx.beginPath();
+    ctx.setLineDash(dash);
+    ctx.moveTo(p1.x, p1.y);
+    ctx.lineTo(p2.x, p2.y);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.stroke();
+    ctx.restore();
+  };
+
+  const gridSize = 85, step = 28;
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = dark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(148, 163, 184, 0.28)';
+  for (let g = -gridSize; g <= gridSize; g += step) {
+    const a1 = proj(g, -gridSize, 0), a2 = proj(g, gridSize, 0);
+    ctx.beginPath(); ctx.moveTo(a1.x, a1.y); ctx.lineTo(a2.x, a2.y); ctx.stroke();
+    const b1 = proj(-gridSize, g, 0), b2 = proj(gridSize, g, 0);
+    ctx.beginPath(); ctx.moveTo(b1.x, b1.y); ctx.lineTo(b2.x, b2.y); ctx.stroke();
+  }
+
+  const O = proj(0, 0, 0);
+  if (is3D) {
+    const zTop = proj(0, 0, 58);
+    drawLine(O, zTop, '#94A3B8', 1.5, [4, 4]);
+  }
+
+  const type = labState.type;
+
+  if (type === 'defRotation' || type === 'pointSymmetry') {
+    const R = 76;
+    const pM = proj(R, 0, 0);
+    const mRot = rot2D(R, 0, rad);
+    const liftZ = is3D ? 16 : 0;
+    const pM2 = proj(mRot.x, mRot.y, liftZ);
+    const pM2Base = proj(mRot.x, mRot.y, 0);
+
+    ctx.beginPath();
+    for (let t = 0; t <= 64; t++) {
+      const a = (t / 64) * Math.PI * 2;
+      const pt = proj(R * Math.cos(a), R * Math.sin(a), 0);
+      t === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y);
+    }
+    ctx.strokeStyle = dark ? '#475569' : '#CBD5E1';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    if (Math.abs(labState.angle) > 1) {
+      ctx.beginPath();
+      const steps = Math.max(12, Math.abs(labState.angle) / 4);
+      for (let s = 0; s <= steps; s++) {
+        const a = (s / steps) * rad;
+        const pt = proj(34 * Math.cos(a), 34 * Math.sin(a), 0);
+        s === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.strokeStyle = '#EF4444';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    }
+
+    if (is3D) drawLine(pM2, pM2Base, '#FB923C', 1.3, [3, 3]);
+    drawLine(O, pM, '#1D4ED8', 3);
+    drawLine(O, pM2, '#F97316', 3);
+    if (type === 'pointSymmetry' && Math.abs(labState.angle) === 180) {
+      drawLine(pM, pM2, '#10B981', 2, [5, 4]);
+    }
+    drawDot(O, dark ? '#FACC15' : '#0F172A', 'O', -14, 15);
+    drawDot(pM, '#2563EB', 'M', 8, 4);
+    drawDot(pM2, '#F97316', "M'", 8, -6);
+  }
+
+  if (type === 'example1Square') {
+    const pts = [
+      { x: -52, y: -52, n: 'A' },
+      { x: 52, y: -52, n: 'B' },
+      { x: 52, y: 52, n: 'C' },
+      { x: -52, y: 52, n: 'D' }
+    ];
+    const baseP = pts.map(p => ({ ...proj(p.x, p.y, 0), n: p.n }));
+    const liftZ = is3D ? 18 : 0;
+    const rotP = pts.map(p => {
+      const r = rot2D(p.x, p.y, rad);
+      return { ...proj(r.x, r.y, liftZ), n: p.n + "'" };
+    });
+
+    ctx.beginPath();
+    baseP.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(29, 78, 216, 0.12)';
+    ctx.fill();
+    ctx.strokeStyle = '#1D4ED8';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    drawLine(baseP[0], baseP[2], '#94A3B8', 1.2, [4, 4]);
+    drawLine(baseP[1], baseP[3], '#94A3B8', 1.2, [4, 4]);
+
+    ctx.beginPath();
+    rotP.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(249, 115, 22, 0.16)';
+    ctx.fill();
+    ctx.strokeStyle = '#F97316';
+    ctx.lineWidth = 2.8;
+    ctx.stroke();
+
+    baseP.forEach(p => drawDot(p, '#1D4ED8', p.n, -14, 12));
+    rotP.forEach(p => drawDot(p, '#EA580C', p.n, 7, -6));
+    drawDot(O, '#0F172A', 'O', -12, 14);
+  }
+
+  if (type === 'propSegment') {
+    const M = { x: 68, y: -18 }, N = { x: 74, y: 42 };
+    const rM = rot2D(M.x, M.y, rad), rN = rot2D(N.x, N.y, rad);
+    const liftZ = is3D ? 15 : 0;
+    const pM = proj(M.x, M.y, 0), pN = proj(N.x, N.y, 0);
+    const pM2 = proj(rM.x, rM.y, liftZ), pN2 = proj(rN.x, rN.y, liftZ);
+
+    drawLine(O, pM, '#93C5FD', 1.5, [3, 3]);
+    drawLine(O, pN, '#93C5FD', 1.5, [3, 3]);
+    drawLine(O, pM2, '#FDBA74', 1.5, [3, 3]);
+    drawLine(O, pN2, '#FDBA74', 1.5, [3, 3]);
+
+    drawLine(pM, pN, '#1D4ED8', 3.5);
+    drawLine(pM2, pN2, '#F97316', 3.5);
+
+    drawDot(O, '#0F172A', 'O', -12, 15);
+    drawDot(pM, '#1D4ED8', 'M', 7, 5);
+    drawDot(pN, '#1D4ED8', 'N', 7, -4);
+    drawDot(pM2, '#EA580C', "M'", 7, 5);
+    drawDot(pN2, '#EA580C', "N'", 7, -4);
+  }
+
+  if (type === 'example2Triangle') {
+    const R = 74;
+    const raw = [90, 210, 330].map((deg, idx) => {
+      const a = (deg * Math.PI) / 180;
+      return { x: R * Math.cos(a), y: R * Math.sin(a), n: ['A', 'B', 'C'][idx] };
+    });
+    const baseP = raw.map(p => ({ ...proj(p.x, p.y, 0), n: p.n }));
+    const liftZ = is3D ? 16 : 0;
+    const rotP = raw.map(p => {
+      const r = rot2D(p.x, p.y, rad);
+      return { ...proj(r.x, r.y, liftZ), n: p.n + "'" };
+    });
+
+    ctx.beginPath();
+    baseP.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(29, 78, 216, 0.12)';
+    ctx.fill();
+    ctx.strokeStyle = '#1D4ED8';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    ctx.beginPath();
+    rotP.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(249, 115, 22, 0.16)';
+    ctx.fill();
+    ctx.strokeStyle = '#F97316';
+    ctx.lineWidth = 2.8;
+    ctx.stroke();
+
+    baseP.forEach(p => drawDot(p, '#1D4ED8', p.n, -13, 12));
+    rotP.forEach(p => drawDot(p, '#EA580C', p.n, 7, -5));
+    drawDot(O, '#0F172A', 'O', -10, 14);
+  }
+
+  if (type === 'oxyCircle') {
+    const xAxis1 = proj(-90, 0, 0), xAxis2 = proj(90, 0, 0);
+    const yAxis1 = proj(0, -90, 0), yAxis2 = proj(0, 90, 0);
+    drawLine(xAxis1, xAxis2, '#94A3B8', 1.8);
+    drawLine(yAxis1, yAxis2, '#94A3B8', 1.8);
+
+    const drawCircle3D = (cx0, cy0, r0, z0, strokeCol, fillCol) => {
+      ctx.beginPath();
+      for (let t = 0; t <= 48; t++) {
+        const a = (t / 48) * Math.PI * 2;
+        const pt = proj(cx0 + r0 * Math.cos(a), cy0 + r0 * Math.sin(a), z0);
+        t === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.fillStyle = fillCol;
+      ctx.fill();
+      ctx.strokeStyle = strokeCol;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    };
+
+    const c1 = { x: 52, y: 0 }, r0 = 26;
+    const c2 = rot2D(c1.x, c1.y, rad);
+    const liftZ = is3D ? 14 : 0;
+
+    drawCircle3D(c1.x, c1.y, r0, 0, '#60A5FA', 'rgba(59, 130, 246, 0.2)');
+    drawCircle3D(c2.x, c2.y, r0, liftZ, '#FACC15', 'rgba(250, 204, 21, 0.22)');
+
+    const pI = proj(c1.x, c1.y, 0);
+    const pI2 = proj(c2.x, c2.y, liftZ);
+    drawLine(O, pI, '#60A5FA', 1.5, [3, 3]);
+    drawLine(O, pI2, '#FACC15', 1.5, [3, 3]);
+
+    drawDot(O, '#CBD5E1', 'O', -14, 14);
+    drawDot(pI, '#60A5FA', 'I(2;0)', 6, 14);
+    drawDot(pI2, '#FACC15', "I'", 7, -6);
+  }
+}
+
+/* Danh sách 23 trang trình chiếu hoàn chỉnh */
+const PAGES = [
+  /* 1. Trang bìa */
+  {
+    id: 1, theme: 'light', topic: 'Toán THPT', title: 'Bài 4 nhóm 3', isCover: true,
+    render: () => `
+    <div class="grid-split-7-5" style="height: 100%;">
+      <div style="display: flex; flex-direction: column; justify-content: center; gap: 10px;">
+        <h1 data-editable style="font-size: clamp(32px, 5vw, 54px); font-weight: 900; color: #0F172A; line-height: 1.08;">Bài 4 nhóm 3</h1>
+        <p data-editable style="font-size: clamp(15px, 2.2vw, 20px); font-weight: 800; color: #1D4ED8;">
+          Phép quay ${Q('O', 'α')} và Phép đối xứng tâm ${D_O('O')}
+        </p>
+        <div class="card-light">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid #E2E8F0;">
+            <span data-editable style="font-size: 14.5px; font-weight: 900; color: #EA580C;">👥 Thực hiện: Nhóm 3</span>
+            <span style="font-size: 11px; font-weight: 800; color: #1D4ED8; background: #EFF6FF; padding: 2px 8px; border-radius: 999px;">6 Thành viên</span>
+          </div>
+          <div class="members-grid">
+            <div class="member-pill"><span class="member-num">1</span><span data-editable>Lâm Huỳnh Tấn Phát</span></div>
+            <div class="member-pill"><span class="member-num">2</span><span data-editable>Nguyễn Thiện Nhân</span></div>
+            <div class="member-pill"><span class="member-num">3</span><span data-editable>Nguyễn Quốc Thịnh</span></div>
+            <div class="member-pill"><span class="member-num">4</span><span data-editable>Nguyễn Chí Khang</span></div>
+            <div class="member-pill"><span class="member-num">5</span><span data-editable>Nguyễn Lê Huy</span></div>
+            <div class="member-pill"><span class="member-num">6</span><span data-editable>Đoàn Tấn Hảo</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-3d-card" title="Kéo chuột hoặc vuốt tay để xoay góc nhìn 3D">
+        <canvas id="cover3DCanvas" width="360" height="295"></canvas>
+      </div>
+    </div>`
+  },
+
+  /* 2. Bảng Phân Công Nhiệm Vụ */
+  {
+    id: 2, theme: 'light', topic: 'Tổ chức thực hiện', title: 'Bảng Phân Công Nhiệm Vụ – Nhóm 3',
+    render: () => `
+    <div class="assign-table-wrap">
+      <table class="assign-table">
+        <thead>
+          <tr>
+            <th style="width: 52px;">STT</th>
+            <th style="width: 210px;">Họ và tên thành viên</th>
+            <th style="width: 145px;">Vai trò</th>
+            <th>Nhiệm vụ cụ thể trong bài thuyết trình</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-weight: 900; color: #1D4ED8;">01</td>
+            <td data-editable style="font-weight: 800; color: #0F172A;">Lâm Huỳnh Tấn Phát</td>
+            <td><span data-editable class="role-chip">Nhóm trưởng</span></td>
+            <td data-editable>Nhiệm vụ 1: Điều phối chung, phân công tiến độ &amp; tổng hợp nội dung toàn bài.</td>
+          </tr>
+          <tr>
+            <td style="font-weight: 900; color: #1D4ED8;">02</td>
+            <td data-editable style="font-weight: 800; color: #0F172A;">Nguyễn Thiện Nhân</td>
+            <td><span data-editable class="role-chip">Lý thuyết</span></td>
+            <td data-editable>Nhiệm vụ 2: Hệ thống kiến thức trọng tâm Phép quay &amp; Phép đối xứng tâm.</td>
+          </tr>
+          <tr>
+            <td style="font-weight: 900; color: #1D4ED8;">03</td>
+            <td data-editable style="font-weight: 800; color: #0F172A;">Nguyễn Quốc Thịnh</td>
+            <td><span data-editable class="role-chip">Ví dụ &amp; Giải toán</span></td>
+            <td data-editable>Nhiệm vụ 3: Xây dựng lời giải chi tiết Ví dụ 1, Ví dụ 2 &amp; Luyện tập 1.</td>
+          </tr>
+          <tr>
+            <td style="font-weight: 900; color: #EA580C;">04</td>
+            <td data-editable style="font-weight: 800; color: #0F172A;">Nguyễn Chí Khang</td>
+            <td><span data-editable class="role-chip orange">Trắc nghiệm</span></td>
+            <td data-editable>Nhiệm vụ 4: Biên soạn bộ câu hỏi trắc nghiệm &amp; câu hỏi phản biện Bài 1.15.</td>
+          </tr>
+          <tr>
+            <td style="font-weight: 900; color: #EA580C;">05</td>
+            <td data-editable style="font-weight: 800; color: #0F172A;">Nguyễn Lê Huy</td>
+            <td><span data-editable class="role-chip orange">Thiết kế 2D/3D</span></td>
+            <td data-editable>Nhiệm vụ 5: Thiết kế hình vẽ minh họa hình học trực quan &amp; giao diện trình chiếu.</td>
+          </tr>
+          <tr>
+            <td style="font-weight: 900; color: #EA580C;">06</td>
+            <td data-editable style="font-weight: 800; color: #0F172A;">Đoàn Tấn Hảo</td>
+            <td><span data-editable class="role-chip orange">Mini Game</span></td>
+            <td data-editable>Nhiệm vụ 6: Điều phối Đấu trường Mini Game tương tác &amp; giải đáp thắc mắc.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>`
+  },
+
+  /* 3. Mục Tiêu Kiến Thức & Kĩ Năng Cần Đạt */
+  {
+    id: 3, theme: 'light', topic: 'Định hướng học tập', title: 'Mục Tiêu Kiến Thức & Kĩ Năng Cần Đạt',
+    render: () => `
+    <div class="grid-3" style="height: 100%; align-items: stretch;">
+      <div class="goal-card blue-border">
+        <h3 data-editable style="font-size: 15.5px; font-weight: 900; color: #1D4ED8;">🎯 1. Về Kiến thức</h3>
+        <ul class="goal-list">
+          <li data-editable>Nhận biết được định nghĩa phép quay tâm <span class="math"><i>O</i></span> góc quay <span class="math"><i>α</i></span>, kí hiệu ${Q('O', 'α')}.</li>
+          <li data-editable>Nắm vững các tính chất bảo toàn khoảng cách và hệ quả biến hình của phép quay.</li>
+          <li data-editable>Hiểu rõ phép đối xứng tâm ${D_O('O')} là trường hợp đặc biệt của phép quay với góc <span class="math"><i>α</i> = π (180°)</span>.</li>
+          <li data-editable>Nhận biết được tâm đối xứng của một hình phẳng trong thực tế và hình học.</li>
+        </ul>
+      </div>
+
+      <div class="goal-card orange-border">
+        <h3 data-editable style="font-size: 15.5px; font-weight: 900; color: #EA580C;">🧭 2. Về Kĩ năng</h3>
+        <ul class="goal-list">
+          <li data-editable>Xác định được ảnh của một điểm, đoạn thẳng, tam giác, đường tròn qua phép quay và phép đối xứng tâm.</li>
+          <li data-editable>Phân biệt chính xác chiều quay dương (+) và chiều quay âm (−).</li>
+          <li data-editable>Vận dụng phép quay, phép đối xứng tâm để chứng minh các quan hệ hình học (bằng nhau, thẳng hàng, đối xứng).</li>
+        </ul>
+      </div>
+
+      <div class="goal-card green-border">
+        <h3 data-editable style="font-size: 15.5px; font-weight: 900; color: #059669;">💡 3. Phẩm chất &amp; Năng lực</h3>
+        <ul class="goal-list">
+          <li data-editable>Phát triển tư duy không gian trực quan thông qua mô hình tương tác 2D/3D.</li>
+          <li data-editable>Rèn luyện tinh thần hợp tác nhóm, phản biện toán học sắc bén và chủ động giải quyết vấn đề.</li>
+        </ul>
+        <div class="formula-pill-light" data-editable>
+          ${D_O('O')} = ${Q('O', 'π')} = ${Q('O', '180°')}
+        </div>
+      </div>
+    </div>`
+  },
+
+  /* 4. Định nghĩa Phép quay */
+  {
+    id: 4, theme: 'light', topic: '1. Phép quay • Định nghĩa', title: 'Định nghĩa Phép quay',
+    render: () => `
+    <div class="grid-split-7-5">
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <div class="card-light" style="border-left: 6px solid #1D4ED8; display: flex; flex-direction: column; gap: 8px;">
+          <div style="font-size: 12px; font-weight: 900; color: #1D4ED8; text-transform: uppercase;">📘 Khái niệm trọng tâm (SGK Tr.16)</div>
+          <p data-editable style="font-size: 14.5px; font-weight: 600; line-height: 1.5;">
+            Cho điểm <span class="math"><i>O</i></span> và góc lượng giác <span class="math"><i>α</i></span>. Phép biến hình biến điểm <span class="math"><i>O</i></span> thành <span class="math"><i>O</i></span> và biến mỗi điểm <span class="math"><i>M</i> ≠ <i>O</i></span> thành <span class="math"><i>M'</i></span> sao cho <span class="math"><i>OM'</i> = <i>OM</i></span> và góc lượng giác <span class="math">(<i>OM</i>, <i>OM'</i>) = <i>α</i></span> gọi là <strong>phép quay tâm <span class="math"><i>O</i></span>, góc quay <span class="math"><i>α</i></span></strong>.
+          </p>
+        </div>
+        <div class="card-hero-blue" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;">
+          <div>
+            <div style="font-size: 11px; font-weight: 800; color: #BFDBFE; text-transform: uppercase;">Kí hiệu toán học</div>
+            <div style="font-size: 20px; font-weight: 900; color: #FACC15;">${Q('O', 'α')}</div>
+          </div>
+          <div style="font-size: 13.5px; font-weight: 700; color: #EFF6FF;">
+            • <span class="math"><i>O</i></span>: tâm quay<br>
+            • <span class="math"><i>α</i></span>: góc quay lượng giác
+          </div>
+        </div>
+      </div>
+      ${buildGeoLabHTML('defRotation', false)}
+    </div>`
+  },
+
+  /* 5. Chú ý & Góc quay đặc biệt */
+  {
+    id: 5, theme: 'light', topic: '1. Phép quay • Chú ý', title: 'Quy ước chiều quay & Trường hợp đặc biệt',
+    render: () => `
+    <div class="grid-split-7-5">
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <div class="card-callout-blue">
+          <div style="font-size: 12px; font-weight: 900; color: #1D4ED8; margin-bottom: 3px;">🔄 Quy ước chiều quay (SGK Tr.16)</div>
+          <p data-editable style="font-size: 13.5px; font-weight: 700; line-height: 1.45;">
+            • <strong>Chiều dương (+):</strong> Ngược chiều kim đồng hồ.<br>
+            • <strong>Chiều âm (−):</strong> Cùng chiều kim đồng hồ.
+          </p>
+        </div>
+        <div class="card-callout-orange">
+          <div style="font-size: 12px; font-weight: 900; color: #EA580C; margin-bottom: 3px;">⚡ Trường hợp đặc biệt (<span class="math"><i>α</i> = 0</span> hoặc <span class="math"><i>α</i> = 2<i>k</i>π</span>)</div>
+          <p data-editable style="font-size: 13.5px; font-weight: 700; line-height: 1.45;">
+            Phép quay biến mọi điểm <span class="math"><i>M</i></span> thành chính nó (gọi là <strong>phép đồng nhất</strong>).
+          </p>
+        </div>
+        <div class="card-callout-emerald">
+          <div style="font-size: 12px; font-weight: 900; color: #059669; margin-bottom: 3px;">🔁 Hai phép quay trùng nhau</div>
+          <p data-editable style="font-size: 13.5px; font-weight: 700; line-height: 1.45;">
+            Hai phép quay cùng tâm có hai góc quay sai khác nhau bội của <span class="math">2π</span> (hay <span class="math">360°</span>) thì <strong>trùng nhau</strong>.
+          </p>
+        </div>
+      </div>
+      <div class="svg-box">${SVGs.fig1_20b}</div>
+    </div>`
+  },
+
+  /* 6. Ví dụ 1 */
+  {
+    id: 6, theme: 'light', topic: '1. Phép quay • Ví dụ 1', title: 'Ví dụ 1: Phép quay trên hình vuông ABCD',
+    render: () => `
+    <div class="grid-split-7-5">
+      <div style="display: flex; flex-direction: column; gap: 9px;">
+        <div class="card-light">
+          <div style="font-size: 12px; font-weight: 900; color: #1D4ED8; text-transform: uppercase; margin-bottom: 4px;">📝 Đề bài (SGK Tr.17 • Hình 1.21)</div>
+          <p data-editable style="font-size: 14.5px; font-weight: 700; line-height: 1.45;">
+            Cho hình vuông <span class="math"><i>ABCD</i></span> có tâm <span class="math"><i>O</i></span>. Hãy chỉ ra ảnh của điểm <span class="math"><i>A</i></span> qua các phép quay:
+          </p>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; font-size: 15px; font-weight: 800; color: #EA580C;">
+            <span style="padding: 4px 10px; background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 8px;">${Q('O', frac('π', '2'))}</span>
+            <span style="padding: 4px 10px; background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 8px;">${Q('O', '−' + frac('π', '2'))}</span>
+            <span style="padding: 4px 10px; background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 8px;">${Q('O', 'π')}</span>
+            <span style="padding: 4px 10px; background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 8px;">${Q('O', frac('3π', '2'))}</span>
+          </div>
+        </div>
+
+        <button type="button" onclick="document.getElementById('solEx1').classList.toggle('hidden')" class="btn-reveal">
+          👁️ Hiện / Ẩn kết quả &amp; lời giải
+        </button>
+
+        <div id="solEx1" class="hidden card-callout-blue" data-editable style="font-size: 13px; font-weight: 700; line-height: 1.45;">
+          <div class="step-row"><span class="step-tag">1</span><span><span class="math"><i>OA</i> = <i>OB</i></span>, góc quay <span class="math">${frac('π', '2')} ⇒ ${Q('O', frac('π', '2'))}(<i>A</i>) = <strong><i>B</i></strong></span>.</span></div>
+          <div class="step-row"><span class="step-tag orange">2</span><span><span class="math"><i>OA</i> = <i>OD</i></span>, góc quay <span class="math">−${frac('π', '2')} ⇒ ${Q('O', '−' + frac('π', '2'))}(<i>A</i>) = <strong><i>D</i></strong></span>.</span></div>
+          <div class="step-row"><span class="step-tag green">3</span><span>Tương tự: ${Q('O', 'π')}(<i>A</i>) = <strong><i>C</i></strong>; ${Q('O', frac('3π', '2'))}(<i>A</i>) = <strong><i>D</i></strong>.</span></div>
+        </div>
+      </div>
+      ${buildGeoLabHTML('example1Square', false)}
+    </div>`
+  },
+
+  /* 7. Luyện tập 1 */
+  {
+    id: 7, theme: 'light', topic: '1. Phép quay • Luyện tập 1', title: 'Luyện tập 1: Phép quay trên tam giác đều ABC',
+    render: () => `
+    <div class="grid-split-7-5">
+      <div style="display: flex; flex-direction: column; gap: 9px;">
+        <div class="card-light">
+          <div style="font-size: 12px; font-weight: 900; color: #EA580C; text-transform: uppercase; margin-bottom: 4px;">✍️ Luyện tập 1 (SGK Tr.17)</div>
+          <p data-editable style="font-size: 14px; font-weight: 700; line-height: 1.45;">
+            Tam giác <span class="math"><i>ABC</i></span> đều (thứ tự đỉnh ngược chiều kim đồng hồ). Chỉ ra ảnh của <span class="math"><i>B</i></span> qua ${Q('A', '60°')}. Gọi <span class="math"><i>D</i></span> là ảnh của <span class="math"><i>C</i></span> qua ${Q('A', '60°')}. Hỏi <span class="math"><i>B</i></span> và <span class="math"><i>D</i></span> có mối quan hệ gì với <span class="math"><i>AC</i></span>?
+          </p>
+        </div>
+
+        <button type="button" onclick="document.getElementById('solPrac1').classList.toggle('hidden')" class="btn-reveal">
+          👁️ Hiện / Ẩn kết quả &amp; lời giải
+        </button>
+
+        <div id="solPrac1" class="hidden card-callout-emerald" data-editable style="font-size: 13px; font-weight: 700; line-height: 1.45;">
+          <div class="step-row"><span class="step-tag green">1</span><span>Vì <span class="math"><i>AB</i> = <i>AC</i></span> và <span class="math">∠<i>BAC</i> = 60°</span> nên ${Q('A', '60°')}(<i>B</i>) = <strong><i>C</i></strong>.</span></div>
+          <div class="step-row"><span class="step-tag">2</span><span><span class="math"><i>D</i> = ${Q('A', '60°')}(<i>C</i>) ⇒ <i>AD</i> = <i>AC</i> = <i>AB</i></span> và <span class="math"><i>CD</i> = <i>CB</i></span> nên <strong><span class="math"><i>B</i></span> và <span class="math"><i>D</i></span> đối xứng nhau qua đường thẳng <span class="math"><i>AC</i></span></strong>.</span></div>
+        </div>
+      </div>
+      <div class="svg-box">${SVGs.fig1_22_solved}</div>
+    </div>`
+  },
+
+  /* 8. Tính chất bảo toàn khoảng cách */
+  {
+    id: 8, theme: 'light', topic: '2. Tính chất của phép quay', title: 'Tính chất bảo toàn khoảng cách & Hệ quả',
+    render: () => `
+    <div class="grid-split-7-5">
+      <div style="display: flex; flex-direction: column; gap: 9px;">
+        <div class="card-hero-blue">
+          <div style="font-size: 11.5px; font-weight: 800; color: #BFDBFE; text-transform: uppercase; margin-bottom: 4px;">⭐ Tính chất cốt lõi (SGK Tr.17)</div>
+          <p data-editable style="font-size: 17px; font-weight: 900; line-height: 1.35;">
+            Phép quay bảo toàn khoảng cách giữa hai điểm bất kì (<span class="math"><i>M'N'</i> = <i>MN</i></span>).
+          </p>
+        </div>
+        <div class="card-light" style="display: flex; flex-direction: column; gap: 6px;">
+          <div style="font-size: 12px; font-weight: 900; color: #EA580C; text-transform: uppercase;">📌 Các hệ quả biến hình quan trọng</div>
+          <div class="step-row"><span class="step-tag">1</span><span data-editable style="font-size: 13.5px; font-weight: 700;">Biến <strong>đoạn thẳng</strong> thành đoạn thẳng bằng nó.</span></div>
+          <div class="step-row"><span class="step-tag orange">2</span><span data-editable style="font-size: 13.5px; font-weight: 700;">Biến <strong>tam giác</strong> thành tam giác bằng nó.</span></div>
+          <div class="step-row"><span class="step-tag green">3</span><span data-editable style="font-size: 13.5px; font-weight: 700;">Biến <strong>đường tròn</strong> thành đường tròn có cùng bán kính và có tâm là ảnh của tâm.</span></div>
+        </div>
+      </div>
+      ${buildGeoLabHTML('propSegment', false)}
+    </div>`
+  },
+
+  /* 9. Hình minh họa Hệ quả biến hình */
+  {
+    id: 9, theme: 'light', topic: '2. Tính chất của phép quay', title: 'Trực quan hóa các hệ quả của Phép quay',
+    render: () => `
+    <div class="grid-split-7-5">
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <div class="card-callout-blue" data-editable style="font-size: 13.5px; font-weight: 700; line-height: 1.45;">
+          • <strong>Bảo toàn sự thẳng hàng:</strong> Biến ba điểm thẳng hàng thành ba điểm thẳng hàng và bảo toàn thứ tự giữa các điểm.
+        </div>
+        <div class="card-callout-orange" data-editable style="font-size: 13.5px; font-weight: 700; line-height: 1.45;">
+          • <strong>Biến hình cơ bản:</strong> Biến đường thẳng thành đường thẳng, tia thành tia, góc thành góc bằng nó.
+        </div>
+        <div class="card-callout-emerald" data-editable style="font-size: 13.5px; font-weight: 700; line-height: 1.45;">
+          • <strong>Mẹo giải toán:</strong> Muốn tìm ảnh của đa giác hoặc đường tròn, ta chỉ cần tìm ảnh của các <strong>đỉnh</strong> hoặc <strong>tâm đường tròn</strong>.
+        </div>
+      </div>
+      <div class="svg-box">${SVGs.fig1_24}</div>
+    </div>`
+  },
+
+  /* 10. Ví dụ 2 */
+  {
+    id: 10, theme: 'light', topic: '2. Tính chất • Ví dụ 2', title: 'Ví dụ 2: Ảnh đoạn thẳng và tam giác đều',
+    render: () => `
+    <div class="grid-split-7-5">
+      <div style="display: flex; flex-direction: column; gap: 9px;">
+        <div class="card-light">
+          <div style="font-size: 12px; font-weight: 900; color: #1D4ED8; text-transform: uppercase; margin-bottom: 4px;">📝 Đề bài (SGK Tr.18)</div>
+          <p data-editable style="font-size: 14.5px; font-weight: 700; line-height: 1.45;">
+            Tam giác đều <span class="math"><i>ABC</i></span> có tâm <span class="math"><i>O</i></span> (ngược chiều kim đồng hồ). Tìm ảnh của đoạn thẳng <span class="math"><i>AB</i></span> và ảnh của <span class="math">Δ<i>ABC</i></span> qua phép quay ${Q('O', '120°')}.
+          </p>
+        </div>
+
+        <button type="button" onclick="document.getElementById('solEx2').classList.toggle('hidden')" class="btn-reveal">
+          👁️ Hiện / Ẩn kết quả &amp; lời giải
+        </button>
+
+        <div id="solEx2" class="hidden card-callout-blue" data-editable style="font-size: 13px; font-weight: 700; line-height: 1.45;">
+          <div class="step-row"><span class="step-tag">1</span><span>Phép quay ${Q('O', '120°')} biến <span class="math"><i>A</i> → <i>B</i></span>, <span class="math"><i>B</i> → <i>C</i></span>, <span class="math"><i>C</i> → <i>A</i></span>.</span></div>
+          <div class="step-row"><span class="step-tag orange">2</span><span>Ảnh của đoạn thẳng <span class="math"><i>AB</i></span> là đoạn thẳng <strong><span class="math"><i>BC</i></span></strong>.</span></div>
+          <div class="step-row"><span class="step-tag green">3</span><span>Ảnh của <span class="math">Δ<i>ABC</i></span> là <span class="math">Δ<i>BCA</i></span>, tức là <strong>chính nó</strong>.</span></div>
+        </div>
+      </div>
+      ${buildGeoLabHTML('example2Triangle', false)}
+    </div>`
+  },
+
+  /* 11. Định nghĩa Phép đối xứng tâm */
+  {
+    id: 11, theme: 'light', topic: '3. Phép đối xứng tâm', title: 'Định nghĩa Phép đối xứng tâm & Mối liên hệ',
+    render: () => `
+    <div class="grid-split-7-5">
+      <div style="display: flex; flex-direction: column; gap: 9px;">
+        <div class="card-light" style="border-left: 6px solid #F97316;">
+          <div style="font-size: 12px; font-weight: 900; color: #EA580C; text-transform: uppercase; margin-bottom: 4px;">📘 Định nghĩa (SGK Tr.18)</div>
+          <p data-editable style="font-size: 14px; font-weight: 600; line-height: 1.48;">
+            Phép biến hình biến điểm <span class="math"><i>O</i></span> thành <span class="math"><i>O</i></span> và biến mỗi điểm <span class="math"><i>M</i> ≠ <i>O</i></span> thành <span class="math"><i>M'</i></span> sao cho <span class="math"><i>O</i></span> là trung điểm của đoạn thẳng <span class="math"><i>MM'</i></span> được gọi là <strong>phép đối xứng tâm <span class="math"><i>O</i></span></strong>, kí hiệu ${D_O('O')}.
+          </p>
+        </div>
+        <div class="card-hero-dark" data-editable style="font-size: 14px; font-weight: 700; line-height: 1.45;">
+          <span style="color: #FACC15; font-weight: 900;">⚡ Mối liên hệ đặc biệt:</span> Phép đối xứng tâm <span class="math"><i>O</i></span> chính là phép quay ${Q('O', 'π')} (hay ${Q('O', '180°')}), nên mang đầy đủ mọi tính chất của phép quay.
+        </div>
+      </div>
+      ${buildGeoLabHTML('pointSymmetry', false)}
+    </div>`
+  },
+
+  /* 12. Tính chất & Tâm đối xứng của một hình */
+  {
+    id: 12, theme: 'light', topic: '3. Phép đối xứng tâm • Tính chất', title: 'Tính chất & Tâm đối xứng của một hình',
+    render: () => `
+    <div class="grid-split-7-5">
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <div class="card-callout-blue" data-editable style="font-size: 13.5px; font-weight: 700; line-height: 1.45;">
+          • <strong>Tính chất đối xứng:</strong> <span class="math"><i>M'</i> = ${D_O('O')}(<i>M</i>) ⇔ <i>M</i> = ${D_O('O')}(<i>M'</i>)</span> (hai hình đối xứng nhau qua điểm <span class="math"><i>O</i></span> – Hình 1.29a).
+        </div>
+        <div class="card-callout-orange" data-editable style="font-size: 13.5px; font-weight: 700; line-height: 1.45;">
+          • <strong>Ảnh của đường thẳng:</strong> ${D_O('O')} biến đường thẳng thành đường thẳng <strong>song song hoặc trùng</strong> với nó.
+        </div>
+        <div class="card-callout-emerald" data-editable style="font-size: 13.5px; font-weight: 700; line-height: 1.45;">
+          • <strong>Tâm đối xứng của hình:</strong> Điểm <span class="math"><i>O</i></span> là tâm đối xứng của hình <span class="math">ℋ</span> <span class="math">⇔ ${D_O('O')}(ℋ) = ℋ</span> (Hình 1.29b).
+        </div>
+      </div>
+      <div class="svg-box">${SVGs.fig1_29}</div>
+    </div>`
+  },
+
+  /* 13. Bảng so sánh 2 cột */
+  {
+    id: 13, theme: 'light', topic: 'Hệ thống kiến thức', title: 'So sánh Phép quay và Phép đối xứng tâm',
+    render: () => `
+    <div class="grid-2" style="height: 100%; align-items: stretch;">
+      <div class="card-light" style="border-top: 5px solid #1D4ED8; display: flex; flex-direction: column; gap: 8px; justify-content: center;">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+          <h3 style="font-size: 17px; font-weight: 900; color: #1D4ED8;">Phép quay ${Q('O', 'α')}</h3>
+          <span style="font-size: 11px; font-weight: 800; background: #DBEAFE; color: #1D4ED8; padding: 2px 8px; border-radius: 999px;">Tổng quát</span>
+        </div>
+        <p data-editable style="font-size: 13.5px; font-weight: 700;">• <strong>Yếu tố xác định:</strong> Tâm quay <span class="math"><i>O</i></span> và góc lượng giác <span class="math"><i>α</i></span>.</p>
+        <p data-editable style="font-size: 13.5px; font-weight: 700;">• <strong>Công thức định nghĩa:</strong> <span class="math"><i>OM'</i> = <i>OM</i></span> và <span class="math">(<i>OM</i>, <i>OM'</i>) = <i>α</i></span>.</p>
+        <p data-editable style="font-size: 13.5px; font-weight: 700;">• <strong>Tính chất chung:</strong> Bảo toàn khoảng cách (<span class="math"><i>M'N'</i> = <i>MN</i></span>).</p>
+      </div>
+      <div class="card-light" style="border-top: 5px solid #F97316; display: flex; flex-direction: column; gap: 8px; justify-content: center;">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+          <h3 style="font-size: 17px; font-weight: 900; color: #EA580C;">Phép đối xứng tâm ${D_O('O')}</h3>
+          <span style="font-size: 11px; font-weight: 800; background: #FFEDD5; color: #EA580C; padding: 2px 8px; border-radius: 999px;">Đặc biệt (α = π)</span>
+        </div>
+        <p data-editable style="font-size: 13.5px; font-weight: 700;">• <strong>Yếu tố xác định:</strong> Chỉ cần duy nhất tâm đối xứng <span class="math"><i>O</i></span>.</p>
+        <p data-editable style="font-size: 13.5px; font-weight: 700;">• <strong>Bản chất:</strong> Là phép quay ${Q('O', 'π')} (<span class="math"><i>O</i></span> là trung điểm <span class="math"><i>MM'</i></span>).</p>
+        <p data-editable style="font-size: 13.5px; font-weight: 700;">• <strong>Đặc trưng riêng:</strong> Biến đường thẳng thành đường thẳng song song hoặc trùng với nó.</p>
+      </div>
+    </div>`
+  },
+
+  /* 14. Mini Game Mở đầu */
+  {
+    id: 14, theme: 'dark', topic: 'Mini Game Tương Tác', title: 'Đấu trường Trắc nghiệm A – B – C – D', isGameStart: true,
+    render: () => `
+    <div style="text-align: center; max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 10px;">
+      <div style="font-size: 36px;">🏆</div>
+      <h3 data-editable style="font-size: clamp(22px, 3.8vw, 34px); font-weight: 900; color: #FACC15;">CHINH PHỤC PHÉP BIẾN HÌNH</h3>
+      <p data-editable style="font-size: 14px; color: #CBD5E1; font-weight: 600; line-height: 1.4;">
+        Gồm <strong>4 câu hỏi trắc nghiệm</strong> bám sát bài tập SGK (Bài 1.12, 1.13, 1.14 &amp; Vận dụng 2).<br>
+        Bấm chọn trực tiếp đáp án <strong>A, B, C, D</strong> trên màn hình để kiểm tra kết quả!
+      </p>
+      <div class="grid-3" style="width: 100%;">
+        <div class="card-dark" style="text-align: center;">
+          <div style="font-size: 18px; font-weight: 900; color: #60A5FA;">4 Câu</div>
+          <div style="font-size: 11px; color: #94A3B8; font-weight: 700;">Nhận biết &amp; Thông hiểu</div>
+        </div>
+        <div class="card-dark" style="text-align: center;">
+          <div style="font-size: 18px; font-weight: 900; color: #34D399;">+10 Điểm</div>
+          <div style="font-size: 11px; color: #94A3B8; font-weight: 700;">Mỗi câu trả lời đúng</div>
+        </div>
+        <div class="card-dark" style="text-align: center;">
+          <div style="font-size: 18px; font-weight: 900; color: #FB923C;">40 Điểm</div>
+          <div style="font-size: 11px; color: #94A3B8; font-weight: 700;">Điểm tối đa</div>
+        </div>
+      </div>
+      <button type="button" onclick="nextPage()" class="btn-primary btn-yellow">Bắt đầu Câu 1 ▶</button>
+    </div>`
+  },
+
+  /* 15. Câu 1 */
+  {
+    id: 15, theme: 'dark', topic: 'Mini Game • Câu 1/4', title: 'Câu 1: Bài 1.12a (SGK Tr.20)', isQuiz: true, qIndex: 0,
+    question: `Cho hình vuông <span class="math"><i>ABCD</i></span> tâm <span class="math"><i>O</i></span> (ngược chiều kim đồng hồ). Ảnh của điểm <span class="math"><i>B</i></span> qua ${Q('O', frac('π', '2'))} là điểm nào?`,
+    options: [
+      { key: 'A', text: `Điểm <span class="math"><i>A</i></span>` },
+      { key: 'B', text: `Điểm <span class="math"><i>D</i></span>` },
+      { key: 'C', text: `Điểm <span class="math"><i>C</i></span>` },
+      { key: 'D', text: `Điểm <span class="math"><i>O</i></span>` }
+    ],
+    correct: 'C'
+  },
+
+  /* 16. Giải đáp Câu 1 */
+  {
+    id: 16, theme: 'dark', topic: 'Mini Game • Giải đáp Câu 1', title: 'Đáp án Câu 1', isAnswer: true,
+    ansKey: 'C', ansTitle: `C. Điểm <span class="math"><i>C</i></span>`,
+    explain: `Vì <span class="math"><i>OB</i> = <i>OC</i></span> và góc lượng giác <span class="math">(<i>OB</i>, <i>OC</i>) = ${frac('π', '2')}</span> (ngược chiều kim đồng hồ) nên ${Q('O', frac('π', '2'))}(<i>B</i>) = <i>C</i>.`
+  },
+
+  /* 17. Câu 2 */
+  {
+    id: 17, theme: 'dark', topic: 'Mini Game • Câu 2/4', title: 'Câu 2: Bài 1.13b (SGK Tr.20)', isQuiz: true, qIndex: 1,
+    svg: 'parallelogram',
+    question: `Cho hình bình hành <span class="math"><i>ABCD</i></span> có tâm <span class="math"><i>O</i></span>. Ảnh của <span class="math">Δ<i>ABC</i></span> qua phép đối xứng tâm ${D_O('O')} là?`,
+    options: [
+      { key: 'A', text: `<span class="math">Δ<i>ABD</i></span>` },
+      { key: 'B', text: `<span class="math">Δ<i>BCD</i></span>` },
+      { key: 'C', text: `<span class="math">Δ<i>CDA</i></span>` },
+      { key: 'D', text: `<span class="math">Δ<i>ADC</i></span>` }
+    ],
+    correct: 'C'
+  },
+
+  /* 18. Giải đáp Câu 2 */
+  {
+    id: 18, theme: 'dark', topic: 'Mini Game • Giải đáp Câu 2', title: 'Đáp án Câu 2', isAnswer: true,
+    svg: 'parallelogram',
+    ansKey: 'C', ansTitle: `C. <span class="math">Δ<i>CDA</i></span>`,
+    explain: `Vì <span class="math"><i>O</i></span> là trung điểm của <span class="math"><i>AC</i></span> và <span class="math"><i>BD</i></span> nên ${D_O('O')}(<i>A</i>) = <i>C</i>, ${D_O('O')}(<i>B</i>) = <i>D</i>, ${D_O('O')}(<i>C</i>) = <i>A</i>. Do đó <span class="math">Δ<i>ABC</i> → Δ<i>CDA</i></span>.`
+  },
+
+  /* 19. Câu 3 */
+  {
+    id: 19, theme: 'dark', topic: 'Mini Game • Câu 3/4', title: 'Câu 3: Bài 1.14 (SGK Tr.20)', isQuiz: true, qIndex: 2,
+    svg: 'oxyCircle',
+    question: `Trong <span class="math"><i>Oxy</i></span>, cho <span class="math">(<i>C</i>): (<i>x</i> − 2)² + <i>y</i>² = 1</span>. Phương trình đường tròn <span class="math">(<i>C'</i>)</span> là ảnh của <span class="math">(<i>C</i>)</span> qua ${Q('O', frac('π', '2'))} là?`,
+    options: [
+      { key: 'A', text: `<span class="math">(<i>x</i> + 2)² + <i>y</i>² = 1</span>` },
+      { key: 'B', text: `<span class="math"><i>x</i>² + (<i>y</i> − 2)² = 1</span>` },
+      { key: 'C', text: `<span class="math"><i>x</i>² + (<i>y</i> + 2)² = 1</span>` },
+      { key: 'D', text: `<span class="math">(<i>x</i> − 2)² + (<i>y</i> − 2)² = 1</span>` }
+    ],
+    correct: 'B'
+  },
+
+  /* 20. Giải đáp Câu 3 */
+  {
+    id: 20, theme: 'dark', topic: 'Mini Game • Giải đáp Câu 3', title: 'Đáp án Câu 3', isAnswer: true,
+    labType: 'oxyCircle',
+    ansKey: 'B', ansTitle: `B. <span class="math"><i>x</i>² + (<i>y</i> − 2)² = 1</span>`,
+    explain: `Đường tròn <span class="math">(<i>C</i>)</span> có tâm <span class="math"><i>I</i>(2; 0) ∈ <i>Ox</i></span>, bán kính <span class="math"><i>R</i> = 1</span>. Quay <span class="math"><i>I</i></span> quanh <span class="math"><i>O</i></span> góc <span class="math">${frac('π', '2')}</span> được tâm <span class="math"><i>I'</i>(0; 2) ∈ <i>Oy</i></span>, bán kính <span class="math"><i>R'</i> = 1</span>.`
+  },
+
+  /* 21. Câu 4 */
+  {
+    id: 21, theme: 'dark', topic: 'Mini Game • Câu 4/4', title: 'Câu 4: Vận dụng 2 (SGK Tr.20)', isQuiz: true, qIndex: 3,
+    svg: 'fig1_30',
+    question: `Quan sát Hình 1.30 (hoa 8 cánh đều tâm <span class="math"><i>O</i></span>). Phát biểu nào sau đây là <strong>SAI</strong>?`,
+    options: [
+      { key: 'A', text: `Nhận <span class="math"><i>O</i></span> làm tâm đối xứng.` },
+      { key: 'B', text: `Đường thẳng qua <span class="math"><i>O</i></span> chia 2 nửa bằng nhau.` },
+      { key: 'C', text: `Chia được thành 4 phần giống nhau.` },
+      { key: 'D', text: `Hình không có tâm đối xứng.` }
+    ],
+    correct: 'D'
+  },
+
+  /* 22. Giải đáp Câu 4 */
+  {
+    id: 22, theme: 'dark', topic: 'Mini Game • Giải đáp Câu 4', title: 'Đáp án Câu 4', isAnswer: true,
+    svg: 'fig1_30',
+    ansKey: 'D', ansTitle: `D. Hình không có tâm đối xứng (Phát biểu SAI)`,
+    explain: `Khi thực hiện phép quay ${Q('O', '180°')} (tức ${D_O('O')}), họa tiết 8 cánh biến thành chính nó nên <span class="math"><i>O</i></span> là tâm đối xứng của hình.`
+  },
+
+  /* 23. Phản biện Bài 1.15 & Lời cảm ơn */
+  {
+    id: 23, theme: 'light', topic: 'Phản biện • Bài 1.15', title: 'Câu hỏi phản biện (Hình 1.32 – SGK Tr.20)',
+    render: () => `
+    <div class="grid-split-7-5" style="height: 100%;">
+      <div style="display: flex; flex-direction: column; gap: 8px; justify-content: center;">
+        <div class="card-light">
+          <div style="font-size: 12px; font-weight: 900; color: #1D4ED8; text-transform: uppercase; margin-bottom: 3px;">🔍 Câu hỏi phản biện dành cho lớp</div>
+          <p data-editable style="font-size: 14px; font-weight: 700; line-height: 1.42;">
+            Bằng quan sát Hình 1.32, hãy chỉ ra một cách cắt hình đó thành <strong>ba phần giống nhau</strong>.
+          </p>
+        </div>
+
+        <button type="button" onclick="document.getElementById('debateAnsMain').classList.toggle('hidden')" class="btn-reveal">
+          👁️ Hiện / Ẩn kết quả &amp; lời giải
+        </button>
+
+        <div id="debateAnsMain" class="hidden card-callout-orange" data-editable style="font-size: 13px; font-weight: 700; line-height: 1.4;">
+          <strong>Lời giải:</strong> Hình có đối xứng quay bậc 3 quanh tâm <span class="math"><i>O</i></span> góc <span class="math">${frac('360°', '3')} = 120°</span> (<span class="math">${frac('2π', '3')}</span>). Xuất phát từ <span class="math"><i>O</i></span>, cắt theo 3 đường biên cong tạo góc <span class="math">120°</span>.
+        </div>
+
+        <div class="card-hero-blue" style="text-align: center; padding: 11px 14px;">
+          <p data-editable style="font-size: 14.5px; font-weight: 900; color: #FFFFFF;">
+            🙏 Cảm ơn thầy cô và các bạn đã lắng nghe bài thuyết trình của nhóm em!
+          </p>
+        </div>
+      </div>
+      <div class="svg-box">${SVGs.fig1_32}</div>
+    </div>`
+  }
+];
+
+let currentIdx = 0;
+let isEditMode = false;
+let gameScore = 0;
+const answeredQuestions = {};
+const customEdits = {"0":["Bài 4&nbsp;","\n          Phép quay <span class=\"math\"><i>Q</i><sub>(O; α)</sub></span> và Phép đối xứng tâm <span class=\"math\"><i>Đ</i><sub>O</sub></span>\n        ","👥 Thực hiện: Nhóm 3","Lâm Huỳnh Tấn Phát","Nguyễn Thiện Nhân","Nguyễn Quốc Thịnh","Nguyễn Chí Khang","Nguyễn Lê Huy","Đoàn Tấn Hảo"],"1":["Lâm Huỳnh Tấn Phát","Nhóm trưởng","Nhiệm vụ 1: Điều phối chung, phân công tiến độ &amp; tổng hợp nội dung toàn bài.","Nguyễn Thiện Nhân","Lý thuyết","Nhiệm vụ 2: Hệ thống kiến thức trọng tâm Phép quay &amp; Phép đối xứng tâm.","Nguyễn Quốc Thịnh","Ví dụ &amp; Giải toán","Nhiệm vụ 3: Xây dựng lời giải chi tiết Ví dụ 1, Ví dụ 2 &amp; Luyện tập 1.","Nguyễn Chí Khang","Trắc nghiệm","Nhiệm vụ 4: Biên soạn bộ câu hỏi trắc nghiệm &amp; câu hỏi phản biện Bài 1.15.","Nguyễn Lê Huy","Thiết kế 2D/3D","Nhiệm vụ 5: Thiết kế hình vẽ minh họa hình học trực quan &amp; giao diện trình chiếu.","Đoàn Tấn Hảo","Mini Game","Nhiệm vụ 6: Điều phối Đấu trường Mini Game tương tác &amp; giải đáp thắc mắc."]};
+
+function renderPage(index) {
+  try {
+    saveCurrentEdits();
+    stopCover3D();
+    currentIdx = index;
+    const page = PAGES[index];
+    if (!page) return;
+
+    const card = document.getElementById('stageCard');
+    const header = document.getElementById('stageHeader');
+    const footer = document.getElementById('stageFooter');
+    const body = document.getElementById('stageBody');
+    const scoreboard = document.getElementById('gameScoreboard');
+
+    card.className = `stage-card ${page.theme === 'dark' ? 'theme-dark' : 'theme-light'}`;
+
+    if (page.isCover) {
+      header.classList.add('hidden');
+    } else {
+      header.classList.remove('hidden');
+      document.getElementById('topicBadge').textContent = page.topic;
+      document.getElementById('stageTitle').textContent = page.title;
+    }
+    footer.classList.remove('hidden');
+
+    if (page.isGameStart || page.isQuiz || page.isAnswer) {
+      scoreboard.classList.remove('hidden');
+      document.getElementById('scoreValue').textContent = `${gameScore} / 40`;
+    } else {
+      scoreboard.classList.add('hidden');
+    }
+
+    body.classList.remove('stage-enter');
+    void body.offsetWidth;
+    body.classList.add('stage-enter');
+
+    if (page.isQuiz) {
+      const state = answeredQuestions[page.qIndex];
+      const optionsHtml = page.options.map(opt => {
+        let cls = 'quiz-option';
+        let badge = '';
+        if (state) {
+          if (opt.key === page.correct) {
+            cls += ' correct';
+            badge = `<span class="quiz-badge" style="color: #059669;">✔ ĐÚNG</span>`;
+          } else if (opt.key === state.selected) {
+            cls += ' wrong';
+            badge = `<span class="quiz-badge" style="color: #E11D48;">✘ SAI</span>`;
+          }
+        }
+        return `
+        <button type="button" onclick="handleQuizAnswer(${page.qIndex}, '${opt.key}', '${page.correct}')" class="${cls}">
+          <span class="quiz-key">${opt.key}</span>
+          <span data-editable class="quiz-opt-text">${opt.text}</span>
+          ${badge}
+        </button>`;
+      }).join('');
+
+      const nextBtn = state ? `
+        <div style="display: flex; justify-content: flex-end;">
+          <button type="button" onclick="nextPage()" class="btn-primary btn-yellow">Xem giải thích ▶</button>
+        </div>` : '';
+
+      if (page.svg) {
+        body.innerHTML = `
+        <div class="grid-split-5-7">
+          <div class="svg-box">${SVGs[page.svg]}</div>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <div class="card-dark" data-editable style="font-size: 15px; font-weight: 700; line-height: 1.45; color: #F8FAFC;">
+              ${page.question}
+            </div>
+            <div class="quiz-options-grid">${optionsHtml}</div>
+            ${nextBtn}
+          </div>
+        </div>`;
+      } else {
+        body.innerHTML = `
+        <div style="max-width: 820px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 10px;">
+          <div class="card-dark" data-editable style="font-size: 16.5px; font-weight: 700; line-height: 1.45; color: #F8FAFC;">
+            ${page.question}
+          </div>
+          <div class="quiz-options-grid">${optionsHtml}</div>
+          ${nextBtn}
+        </div>`;
+      }
+    } else if (page.isAnswer) {
+      const ansBlock = `
+      <div style="display: flex; flex-direction: column; gap: 8px; justify-content: center;">
+        <div style="display: inline-block; align-self: flex-start; padding: 4px 12px; border-radius: 999px; background: #10B981; color: #020617; font-weight: 900; font-size: 12px;">
+          ✔ ĐÁP ÁN CHÍNH XÁC
+        </div>
+        <div data-editable style="font-size: clamp(18px, 2.8vw, 26px); font-weight: 900; color: #34D399;">
+          ${page.ansTitle}
+        </div>
+        <div class="card-dark" data-editable style="font-size: 14px; font-weight: 600; line-height: 1.45; color: #E2E8F0; border-left: 5px solid #34D399;">
+          ${page.explain}
+        </div>
+        <div>
+          <button type="button" onclick="nextPage()" class="btn-primary btn-green">Tiếp tục ▶</button>
+        </div>
+      </div>`;
+
+      if (page.svg) {
+        body.innerHTML = `
+        <div class="grid-split-5-7">
+          <div class="svg-box">${SVGs[page.svg]}</div>
+          ${ansBlock}
+        </div>`;
+      } else if (page.labType) {
+        body.innerHTML = `
+        <div class="grid-split-5-7">
+          ${buildGeoLabHTML(page.labType, true)}
+          ${ansBlock}
+        </div>`;
+      } else {
+        body.innerHTML = `<div style="max-width: 780px; width: 100%; margin: 0 auto;">${ansBlock}</div>`;
+      }
+    } else {
+      body.innerHTML = page.render();
+    }
+
+    if (page.isCover) {
+      initCover3D();
+    }
+    initGeoLabEvents();
+
+    if (customEdits[index]) {
+      const editables = body.querySelectorAll('[data-editable]');
+      customEdits[index].forEach((htmlVal, i) => {
+        if (editables[i]) editables[i].innerHTML = htmlVal;
+      });
+    }
+
+    applyEditAttributes();
+    document.getElementById('currentPageNum').textContent = index + 1;
+    document.getElementById('progressBar').style.width = `${((index + 1) / PAGES.length) * 100}%`;
+    document.getElementById('btnPrev').disabled = index === 0;
+    document.getElementById('btnNext').disabled = index === PAGES.length - 1;
+  } catch (err) {
+    console.error('Render error:', err);
+  }
+}
+
+function saveCurrentEdits() {
+  const body = document.getElementById('stageBody');
+  if (!body) return;
+  const editables = body.querySelectorAll('[data-editable]');
+  if (editables.length > 0) {
+    customEdits[currentIdx] = Array.from(editables).map(el => el.innerHTML);
+  }
+}
+
+function applyEditAttributes() {
+  document.querySelectorAll('[data-editable]').forEach(el => {
+    el.contentEditable = isEditMode ? 'true' : 'false';
+  });
+}
+
+function toggleEditMode() {
+  saveCurrentEdits();
+  isEditMode = !isEditMode;
+  const btn = document.getElementById('btnToggleEdit');
+  const banner = document.getElementById('editBanner');
+
+  if (isEditMode) {
+    document.body.classList.add('editing-active');
+    btn.classList.add('edit-on');
+    btn.innerHTML = '<span>✅</span><span>Xong</span>';
+    banner.classList.remove('hidden');
+  } else {
+    document.body.classList.remove('editing-active');
+    btn.classList.remove('edit-on');
+    btn.innerHTML = '<span>✏️</span><span>Chỉnh sửa</span>';
+    banner.classList.add('hidden');
+    showToast('Đã lưu nội dung vừa chỉnh sửa!');
+  }
+  applyEditAttributes();
+}
+
+function exportStandaloneHTML() {
+  saveCurrentEdits();
+  if (isEditMode) toggleEditMode();
+  const serializedEdits = JSON.stringify(customEdits);
+  let fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  fullHtml = fullHtml.replace(/const customEdits = \{.*?\};/, `const customEdits = ${serializedEdits};`);
+  const blob = new Blob(['\uFEFF' + fullHtml], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'Bài 4 nhóm 3.html';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('Đã xuất file Bài 4 nhóm 3.html!');
+}
+
+function showToast(msg) {
+  const toast = document.getElementById('toastBox');
+  document.getElementById('toastText').textContent = msg;
+  toast.classList.remove('hidden');
+  setTimeout(() => toast.classList.add('hidden'), 3200);
+}
+
+function handleQuizAnswer(qIndex, selectedKey, correctKey) {
+  if (isEditMode) return;
+  const isCorrect = selectedKey === correctKey;
+  if (!answeredQuestions[qIndex]) {
+    answeredQuestions[qIndex] = { selected: selectedKey, correct: isCorrect };
+    if (isCorrect) gameScore += 10;
+  } else if (!answeredQuestions[qIndex].correct && isCorrect) {
+    answeredQuestions[qIndex] = { selected: selectedKey, correct: true };
+    gameScore += 10;
+  } else {
+    answeredQuestions[qIndex].selected = selectedKey;
+  }
+  renderPage(currentIdx);
+}
+
+function resetGame() {
+  gameScore = 0;
+  for (const k in answeredQuestions) delete answeredQuestions[k];
+  renderPage(currentIdx);
+}
+
+function nextPage() { if (currentIdx < PAGES.length - 1) renderPage(currentIdx + 1); }
+function prevPage() { if (currentIdx > 0) renderPage(currentIdx - 1); }
+
+function toggleOverview() {
+  const drawer = document.getElementById('overviewDrawer');
+  drawer.classList.toggle('hidden');
+  if (!drawer.classList.contains('hidden')) {
+    document.getElementById('overviewGrid').innerHTML = PAGES.map((p, idx) => `
+      <button type="button" onclick="renderPage(${idx}); toggleOverview();"
+        class="overview-item ${p.theme === 'light' ? 'light-item' : ''} ${idx === currentIdx ? 'active-item' : ''}">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+          <span style="font-size: 11px; font-weight: 900; padding: 2px 6px; border-radius: 6px; background: ${p.theme === 'dark' ? '#FACC15' : '#DBEAFE'}; color: ${p.theme === 'dark' ? '#020617' : '#1D4ED8'};">${idx + 1}</span>
+          <span style="font-size: 10px; font-weight: 700; opacity: 0.65;">${p.topic}</span>
+        </div>
+        <div style="font-size: 12.5px; font-weight: 800; line-height: 1.25;">${p.title}</div>
+      </button>
+    `).join('');
+  }
+}
+
+function toggleFullscreen() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  } else {
+    document.exitFullscreen().catch(() => {});
+  }
+}
+
+document.addEventListener('keydown', (e) => {
+  if (isEditMode) return;
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextPage(); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); prevPage(); }
+  else if (e.key === 'Escape') { document.getElementById('overviewDrawer').classList.add('hidden'); }
+});
+
+let touchStartX = 0;
+const stageEl = document.getElementById('stageContainer');
+stageEl.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+stageEl.addEventListener('touchend', (e) => {
+  if (isEditMode) return;
+  const diff = e.changedTouches[0].screenX - touchStartX;
+  if (diff < -55) nextPage();
+  if (diff > 55) prevPage();
+}, { passive: true });
+
+function bootstrapApp() {
+  renderPage(0);
+}
+bootstrapApp();
+document.addEventListener('DOMContentLoaded', () => {
+  const b = document.getElementById('stageBody');
+  if (b && !b.innerHTML.trim()) renderPage(0);
+});
+window.addEventListener('load', () => {
+  const b = document.getElementById('stageBody');
+  if (b && !b.innerHTML.trim()) renderPage(0);
+});
+</script>
+
+</body></html>
